@@ -355,6 +355,16 @@ public class LatinIME extends InputMethodService implements
     
     private PluginManager mPluginManager;
     private boolean mNormalKeyboardShown=false;
+    private int mEditorImeOptions;
+
+    /** The field the keyboard was last set up for (onStartInputView). */
+    private boolean isSameEditor(EditorInfo attribute) {
+        return attribute.inputType == sKeyboardSettings.editorInputType
+                && attribute.imeOptions == mEditorImeOptions
+                && attribute.fieldId == sKeyboardSettings.editorFieldId
+                && TextUtils.equals(attribute.packageName, sKeyboardSettings.editorPackageName)
+                && TextUtils.equals(attribute.fieldName, sKeyboardSettings.editorFieldName);
+    }
     // Keyboard view was recreated (theme, label scale...) while hidden: rebuild on next show
     private boolean mInputViewStale=false;
 
@@ -2412,7 +2422,10 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onStartInputView(EditorInfo attribute, boolean restarting) {
         mSelecting = mSelectingCtrl = false;
-        if (mNormalKeyboardShown)return;
+        // Shown already for this very field (a rotation rebuilds the view for it): nothing
+        // to set up again. Another field while the keyboard stays up (digits, then text)
+        // gets its own layout.
+        if (mNormalKeyboardShown && isSameEditor(attribute)) return;
         hideEmojiPanel();
         if (mInputViewStale) {
             // Same path as a fresh IME start, which picks up the new theme reliably
@@ -2428,6 +2441,7 @@ public class LatinIME extends InputMethodService implements
         sKeyboardSettings.editorFieldName = attribute.fieldName;
         sKeyboardSettings.editorFieldId = attribute.fieldId;
         sKeyboardSettings.editorInputType = attribute.inputType;
+        mEditorImeOptions = attribute.imeOptions;
 
         Log.i("PCKeyboard", "onStartInputView " + attribute + ", inputType= " + Integer.toHexString(attribute.inputType) + ", restarting=" + restarting);
         LatinKeyboardView inputView = mKeyboardSwitcher.getInputView();
