@@ -16,6 +16,12 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
 - Permissions: vibration and the user dictionary only. No internet access:
   nothing you type can leave the device.
 
+| | Light | Dark |
+|---|---|---|
+| **Google** | ![Google light](docs/screenshots/keyboard-google-light.png) | ![Google dark](docs/screenshots/keyboard-google-dark.png) |
+| **Cupertino** | ![Cupertino light](docs/screenshots/keyboard-cupertino-light.png) | ![Cupertino dark](docs/screenshots/keyboard-cupertino-dark.png) |
+| **Keycap** | ![Keycap light](docs/screenshots/keyboard-keycap-light.png) | ![Keycap dark](docs/screenshots/keyboard-keycap-dark.png) |
+
 ## Features
 
 **Layouts and languages**
@@ -71,10 +77,15 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   are as wide as in portrait.
 
 **Themes**
-- Google (follows the system, light, dark, wallpaper colours / Material You).
-- Cupertino, Keycap, Mechanical and Retro terminal (light or dark, following the system), Real
-  keycaps (cut from a photo of a real keyboard), Graphite, and the classic
-  Hacker's Keyboard themes.
+- Google, Google Material You (wallpaper colours), Cupertino, Keycap, Mechanical, Retro terminal and
+  Material in light and dark; Real keycaps (cut from a photo of a real keyboard), Graphite and the
+  classic Hacker's Keyboard themes.
+- A theme picker with a preview of each theme. For the themes that have both, choose per theme:
+  Auto (follows the system), light or dark.
+- Optionally, the keys take the colours of [omalauncher](https://github.com/SimonSchubert/omalauncher)'s
+  Omarchy theme (its live wallpaper "Omarchy"), changing with it.
+
+<img src="docs/screenshots/theme-picker.png" alt="Theme picker" width="360">
 
 **Settings**
 - Material 3 settings with full Ukrainian and Russian translations.

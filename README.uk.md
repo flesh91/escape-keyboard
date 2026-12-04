@@ -17,6 +17,12 @@ Escape Keyboard — перероблений форк [Hacker's Keyboard](https:
 - Дозволи: лише вібрація і словник користувача. Доступу до інтернету немає,
   тож набране нікуди не передається.
 
+| | Світла | Темна |
+|---|---|---|
+| **Google** | ![Google світла](docs/screenshots/keyboard-google-light.png) | ![Google темна](docs/screenshots/keyboard-google-dark.png) |
+| **Cupertino** | ![Cupertino світла](docs/screenshots/keyboard-cupertino-light.png) | ![Cupertino темна](docs/screenshots/keyboard-cupertino-dark.png) |
+| **Keycap** | ![Keycap світла](docs/screenshots/keyboard-keycap-light.png) | ![Keycap темна](docs/screenshots/keyboard-keycap-dark.png) |
+
 ## Можливості
 
 **Розкладки й мови**
@@ -74,10 +80,15 @@ Escape Keyboard — перероблений форк [Hacker's Keyboard](https:
   ввімкнено «Також у горизонтальній орієнтації»; тоді клавіші такої ж ширини, як у вертикальній.
 
 **Теми**
-- Google: за темою системи, світла, темна, кольори шпалер (Material You).
-- Cupertino, Keycap, «Механічна» і «Ретро-термінал» (світлі або темні за темою системи),
-  «Справжні клавіші» (вирізані з фото справжньої клавіатури), Graphite і класичні теми
-  Hacker's Keyboard.
+- Google, Google Material You (кольори шпалер), Cupertino, Keycap, «Механічна», «Ретро-термінал» і
+  Material у світлому й темному варіантах; «Справжні клавіші» (вирізані з фото справжньої
+  клавіатури), Graphite і класичні теми Hacker's Keyboard.
+- Вибір теми з превʼю кожної. Для тем з обома варіантами окремо для кожної: Авто (як у системі),
+  світла чи темна.
+- За бажанням клавіші беруть кольори теми Omarchy з [omalauncher](https://github.com/SimonSchubert/omalauncher)
+  (його живі шпалери «Omarchy») і змінюються разом із нею.
+
+<img src="docs/screenshots/theme-picker.png" alt="Вибір теми" width="360">
 
 **Налаштування**
 - Налаштування в стилі Material 3, повний переклад українською та російською.
