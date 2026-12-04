@@ -1079,7 +1079,8 @@ public class LatinIME extends InputMethodService implements
     private boolean mDeleteSwipeWords;
 
     /**
-     * The finger left Backspace sideways (the key has already deleted as on any press).
+     * The finger left Backspace sideways. With the swipe on, Backspace deletes when let go
+     * or held, not when touched, so nothing is deleted yet.
      * False where text can't be selected: terminals, editors that don't report the cursor,
      * and with Alt or Meta on, which make Backspace a shortcut there.
      */

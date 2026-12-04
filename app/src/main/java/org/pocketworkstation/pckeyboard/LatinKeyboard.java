@@ -154,11 +154,55 @@ public class LatinKeyboard extends Keyboard {
         mSpaceKeyIndexArray = new int[] { indexOf(LatinIME.ASCII_SPACE) };
         // TODO remove this initialization after cleanup
         mVerticalGap = super.getVerticalGap();
+        if (mIsAlphaKeyboard) addRowSymbols();
         applySpaceLeftKey(res);
         if (!"settings".equals(LatinIME.sKeyboardSettings.settingsKeyMode)) {
             for (Key k : getKeys()) {
                 if (k.codes != null && k.codes.length > 0
                         && k.codes[0] == LatinKeyboardView.KEYCODE_OPTIONS) setGearReplacementKey(k);
+            }
+        }
+    }
+
+    // The signs of the full layout on the letters of the 4-row one, by place in the row
+    // (Russian, Ukrainian, English): every sign a long press away, as on Gboard
+    private static final String[] ROW_SYMBOLS = {
+        "%^~|[]<>{}\\",
+        "@#$&-+()_;'",
+        "*=/?!:\"\u00AB\u00BB",
+    };
+
+    /**
+     * Adds a sign after the letter's own long-press characters (ё, ґ, é stay first). With the
+     * digit row on, the digits have already gone from the top row's popups, so the sign is
+     * the first one there and shows as the key's hint.
+     */
+    private void addRowSymbols() {
+        String lang = LatinIME.sKeyboardSettings.inputLocale == null ? ""
+                : LatinIME.sKeyboardSettings.inputLocale.getLanguage();
+        if (!lang.equals("ru") && !lang.equals("uk") && !lang.equals("en")) return;
+        // letter keys by row, top to bottom, each row left to right
+        java.util.TreeMap<Integer, List<Key>> rows = new java.util.TreeMap<>();
+        for (Key k : getKeys()) {
+            if (k.modifier || k.label == null || k.label.length() != 1
+                    || !Character.isLetter(k.label.charAt(0))) continue;
+            List<Key> row = rows.get(k.y);
+            if (row == null) rows.put(k.y, row = new ArrayList<>());
+            row.add(k);
+        }
+        int r = 0;
+        for (List<Key> row : rows.values()) {
+            if (row.size() < 5) continue;  // not a row of letters
+            if (r >= ROW_SYMBOLS.length) break;
+            Collections.sort(row, (a, b) -> a.x - b.x);
+            String signs = ROW_SYMBOLS[r++];
+            for (int i = 0; i < row.size() && i < signs.length(); i++) {
+                Key k = row.get(i);
+                String popup = k.popupCharacters == null ? "" : k.popupCharacters.toString();
+                char sign = signs.charAt(i);
+                if (popup.indexOf(sign) >= 0) continue;
+                k.popupCharacters = popup + sign;
+                if (k.x >= getMinWidth() / 2) k.popupReversed = true;  // as fixAltChars does
             }
         }
     }

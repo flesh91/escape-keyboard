@@ -80,6 +80,10 @@ public class PointerTracker {
 
     // true if this pointer is repeatable key
     private boolean mIsRepeatableKey;
+    // Backspace with the delete swipe on: it deletes when let go or when it starts repeating,
+    // not when touched, so a swipe begun and then given up has deleted nothing
+    private boolean mDeferredRepeat;
+    private int mDeferredKeyIndex;
 
     // true if this pointer is in sliding key input
     private boolean mIsInSlidingKeyInput;
@@ -359,6 +363,7 @@ public class PointerTracker {
         mKeyboardLayoutHasBeenChanged = false;
         mKeyAlreadyProcessed = false;
         mIsRepeatableKey = false;
+        mDeferredRepeat = false;
         mIsInSlidingKeyInput = false;
         checkMultiTap(eventTime, keyIndex);
         if (mListener != null) {
@@ -388,7 +393,10 @@ public class PointerTracker {
         }
         if (isValidKeyIndex(keyIndex)) {
             if (mKeys[keyIndex].repeatable) {
-                repeatKey(keyIndex);
+                mDeferredRepeat = mKeys[keyIndex].getPrimaryCode() == Keyboard.KEYCODE_DELETE
+                        && !"off".equals(LatinIME.sKeyboardSettings.deleteSwipe);
+                mDeferredKeyIndex = keyIndex;
+                if (!mDeferredRepeat) repeatKey(keyIndex);
                 mHandler.startKeyRepeatTimer(mDelayBeforeKeyRepeatStart, keyIndex, this);
                 mIsRepeatableKey = true;
             }
@@ -549,7 +557,11 @@ public class PointerTracker {
             x = mKeyState.getKeyX();
             y = mKeyState.getKeyY();
         }
-        if (!mIsRepeatableKey) {
+        if (mDeferredRepeat) {
+            // a deferred Backspace let go before it repeated deletes once now
+            mDeferredRepeat = false;
+            repeatKey(mDeferredKeyIndex);
+        } else if (!mIsRepeatableKey) {
             detectAndSendKey(keyIndex, x, y, eventTime);
         }
 
@@ -576,6 +588,7 @@ public class PointerTracker {
     }
 
     public void repeatKey(int keyIndex) {
+        mDeferredRepeat = false;  // deleting from here on, as a held key does
         Key key = getKey(keyIndex);
         if (key != null) {
             // While key is repeating, because there is no need to handle multi-tap key, we can
