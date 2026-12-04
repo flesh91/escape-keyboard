@@ -208,6 +208,14 @@ public class LatinKeyboardView extends LatinKeyboardBaseView {
     public void setExtensionLayoutResId (int id) {
         mExtensionLayoutResId = id;
     }
+
+    private OmarchyPalette mPaletteForExtension;
+
+    @Override
+    void applyPalette(OmarchyPalette palette) {
+        super.applyPalette(palette);
+        mPaletteForExtension = palette;  // the extension row is inflated later, in these too
+    }
     
     @Override
     public void setPreviewEnabled(boolean previewEnabled) {
@@ -778,6 +786,7 @@ public class LatinKeyboardView extends LatinKeyboardBaseView {
             Keyboard keyboard = mExtensionKeyboard;
             mExtension.setKeyboard(keyboard);
             mExtension.setExtensionType(true);
+            if (mPaletteForExtension != null) mExtension.applyPalette(mPaletteForExtension);
             // In one-handed mode the extension row sits over the keys, not the empty side
             mExtension.setPadding(mOneHandKeysRight ? mOneHandGap : 0, 0,
                     mOneHandKeysRight ? 0 : mOneHandGap, 0);

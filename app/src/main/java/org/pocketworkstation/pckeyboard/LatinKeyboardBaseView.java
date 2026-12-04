@@ -313,6 +313,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
     private GestureTrailDrawable mTrail;
     // The theme's trail palette (an <array> of colours), 0 for the default one
     private int mGestureTrailColors;
+    // An Omarchy theme's colours over the theme's own (OmarchyPalette), null for none
+    private OmarchyPalette mPalette;
     private ViewGroup mTrailHost;
 
     private final ArrayList<PointerTracker> mPointerTrackers = new ArrayList<PointerTracker>();
@@ -1771,7 +1773,9 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         int previewBackground = mPreviewBackground != 0 ? mPreviewBackground
                 : hasPopup ? R.drawable.keyboard_key_feedback_more_background
                 : R.drawable.keyboard_key_feedback_background;
-        mPreviewText.setBackgroundDrawable(getResources().getDrawable(previewBackground));
+        mPreviewText.setBackgroundDrawable(mPalette != null
+                ? mPalette.panel(getResources().getDisplayMetrics().density)
+                : getResources().getDrawable(previewBackground));
         popupPreviewX += mOffsetInWindow[0];
         popupPreviewY += mOffsetInWindow[1];
 
@@ -1902,6 +1906,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mMiniKeyboard.mGestureDetector = null;
 
         mMiniKeyboard.setPopupParent(this);
+        if (mPalette != null) {
+            container.setBackground(mPalette.panel(getResources().getDisplayMetrics().density));
+            mMiniKeyboard.applyPalette(mPalette);
+        }
 
         mMiniKeyboardContainer = container;
     }
@@ -2206,6 +2214,35 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 Math.round(Color.blue(over) * a + Color.blue(under) * (1 - a)));
     }
 
+    /**
+     * Draws the keys in an Omarchy theme's colours (Google theme shapes), the preview and the
+     * long-press panel too. Called on a freshly inflated view, before it is drawn.
+     */
+    void applyPalette(OmarchyPalette palette) {
+        mPalette = palette;
+        float d = getResources().getDisplayMetrics().density;
+        // the main keyboard's case; a long-press panel keeps its see-through one
+        if (getId() != R.id.LatinKeyboardBaseView) setBackgroundColor(palette.background);
+        mKeyBackground = palette.keyBackground(d);
+        mKeyEnterBackground = palette.enterBackground(d);
+        mKeySpaceBackground = null;
+        mKeyEscapeBackground = null;
+        mKeyTextColor = palette.text;
+        mKeyHintColor = palette.hint;
+        mKeyCursorColor = palette.text;
+        mKeyActiveColor = palette.accent;
+        mKeyActiveTextColor = palette.onAccent;
+        mKeyFunctionTextColor = 0;
+        mKeyAccentTextColor = palette.onAccent;
+        mKeySpaceTextColor = 0;
+        mKeyEscapeTextColor = 0;
+        mPreviewTextColor = palette.text;
+        if (mPreviewText != null) mPreviewText.setTextColor(palette.text);
+        mMiniKeyboardContainer = null;  // inflated again, in these colours
+        mMiniKeyboard = null;
+        invalidateAllKeys();
+    }
+
     /** Gesture typing on this keyboard (the main one); null turns it off. */
     public void setGestureListener(GestureListener listener) {
         mGestureListener = listener;
@@ -2361,6 +2398,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
     /** The theme's trail palette, or the default one when the theme sets none. */
     private int[] loadTrailColors() {
+        if (mPalette != null) return mPalette.trail();
         final int id = mGestureTrailColors != 0 ? mGestureTrailColors : R.array.gesture_trail_default;
         final TypedArray colors = getResources().obtainTypedArray(id);
         try {

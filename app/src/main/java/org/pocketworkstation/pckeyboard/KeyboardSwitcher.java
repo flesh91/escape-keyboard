@@ -193,6 +193,13 @@ public class KeyboardSwitcher implements
         sInstance.mLayoutId = Integer.valueOf(prefs.getString(
                 PREF_KEYBOARD_LAYOUT, DEFAULT_LAYOUT_ID));
         sInstance.mThemeVariant = variant(prefs, sInstance.mLayoutId);
+        sInstance.mPalette = OmarchyPalette.active(ims);
+        if (android.os.Build.VERSION.SDK_INT >= 27) {
+            // a new theme in omalauncher repaints its wallpaper, and so the keyboard at once
+            android.app.WallpaperManager.getInstance(ims).addOnColorsChangedListener(
+                    (colors, which) -> sInstance.onPaletteSourceChanged(),
+                    new android.os.Handler(android.os.Looper.getMainLooper()));
+        }
 
         prefs.registerOnSharedPreferenceChangeListener(sInstance);
 
@@ -653,8 +660,14 @@ public class KeyboardSwitcher implements
     }
 
     private String mThemeVariant = VARIANT_AUTO;
+    // An Omarchy theme's colours over the chosen theme (OmarchyPalette), null for none
+    private OmarchyPalette mPalette;
 
     private int resolveTheme(int layoutId) {
+        // In an Omarchy palette: the Google theme's keys, light or dark as the palette is
+        if (mPalette != null) {
+            return mPalette.light ? R.layout.input_google_light : R.layout.input_google_dark;
+        }
         return themeLayout(layoutId, isDark(mInputMethodService, mThemeVariant));
     }
 
@@ -736,6 +749,19 @@ public class KeyboardSwitcher implements
         edit.apply();
     }
 
+    /** The setting or the Omarchy wallpaper's colours changed: repaints when that changes anything. */
+    private void onPaletteSourceChanged() {
+        OmarchyPalette palette = OmarchyPalette.active(mInputMethodService);
+        if (palette == null && mPalette == null) return;
+        mPalette = palette;
+        changeLatinKeyboardView(mLayoutId, true);
+    }
+
+    /** The Omarchy palette the keyboard is drawn in, null for the theme's own colours. */
+    OmarchyPalette getPalette() {
+        return mPalette;
+    }
+
     /** Layout resource of the theme in use, with "follow system" resolved. */
     int getThemeLayout() {
         return resolveTheme(THEMES.length <= mLayoutId ? Integer.valueOf(DEFAULT_LAYOUT_ID) : mLayoutId);
@@ -771,6 +797,7 @@ public class KeyboardSwitcher implements
                 }
             }
             mInputView.setExtensionLayoutResId(resolveTheme(newLayout));
+            if (mPalette != null) mInputView.applyPalette(mPalette);
             mInputView.setOnKeyboardActionListener(mInputMethodService);
             mInputView.setGestureListener(mInputMethodService);
             mInputView.setPadding(0, 0, 0, 0);
@@ -797,6 +824,8 @@ public class KeyboardSwitcher implements
         } else if (variantKey(mLayoutId).equals(key)) {
             mThemeVariant = variant(sharedPreferences, mLayoutId);
             changeLatinKeyboardView(mLayoutId, true);
+        } else if (OmarchyPalette.PREF_ENABLED.equals(key)) {
+            onPaletteSourceChanged();
         }
     }
 

@@ -989,4 +989,8 @@
     <string name="theme_section_paired">Light and dark</string>
     <string name="theme_section_single">One variant</string>
     <string name="theme_variant_auto_short">Auto</string>
+    <string name="title_omarchy_palette">Colours of the launcher\'s theme (Omarchy)</string>
+    <string name="summary_omarchy_palette_off">The keys keep the chosen theme</string>
+    <string name="summary_omarchy_palette_on">In the colours of omalauncher\'s live wallpaper “Omarchy”, changing with its theme</string>
+    <string name="summary_omarchy_palette_none">Set omalauncher\'s live wallpaper “Omarchy” (Style menu) to get its theme\'s colours; until then the chosen theme stays</string>
 </resources>

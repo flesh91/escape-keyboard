@@ -20,6 +20,11 @@
         <org.pocketworkstation.pckeyboard.ThemePickerPreference
         android:key="pref_keyboard_layout_picker"
         android:title="@string/keyboard_layout" />
+        <org.pocketworkstation.pckeyboard.OmarchyPalettePreference
+        android:key="pref_omarchy_palette"
+        android:title="@string/title_omarchy_palette"
+        android:persistent="true"
+        android:defaultValue="false" />
         <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
         android:defaultValue="1.0"
         hk:minValue="0.5"

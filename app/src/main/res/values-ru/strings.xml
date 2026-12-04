@@ -742,4 +742,8 @@
     <string name="theme_section_paired">Светлая и тёмная</string>
     <string name="theme_section_single">Один вариант</string>
     <string name="theme_variant_auto_short">Авто</string>
+    <string name="title_omarchy_palette">Цвета темы лаунчера (Omarchy)</string>
+    <string name="summary_omarchy_palette_off">Клавиши остаются в выбранной теме</string>
+    <string name="summary_omarchy_palette_on">В цветах живых обоев «Omarchy» из omalauncher, вместе с его темой</string>
+    <string name="summary_omarchy_palette_none">Поставьте живые обои «Omarchy» в omalauncher (меню «Стиль»), чтобы получить цвета его темы; до тех пор действует выбранная тема</string>
 </resources>

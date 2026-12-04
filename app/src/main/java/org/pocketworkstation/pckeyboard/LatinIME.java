@@ -2134,6 +2134,7 @@ public class LatinIME extends InputMethodService implements
         applyTopCorners(keyboard);
         reattachAutofillBar();
         padMacroRow();
+        applyCandidateTheme();  // the strip follows a new theme or palette at once
     }
 
     /**
@@ -2193,6 +2194,11 @@ public class LatinIME extends InputMethodService implements
     private void applyCandidateTheme() {
         if (mCandidateViewContainer == null || mCandidateView == null) return;
         applyStripBackground(mCandidateViewContainer);
+        OmarchyPalette palette = mKeyboardSwitcher.getPalette();
+        if (palette != null) {
+            mCandidateView.setThemeColors(palette.text, palette.accent, palette.text, true);
+            return;
+        }
         int theme = mKeyboardSwitcher.getThemeLayout();
         Resources res = getResources();
         int[] own = ownColorTheme(theme);
@@ -2235,6 +2241,11 @@ public class LatinIME extends InputMethodService implements
 
     /** The background of the suggestion strip, also used by the autofill row. */
     private void applyStripBackground(View strip) {
+        OmarchyPalette palette = mKeyboardSwitcher.getPalette();
+        if (palette != null) {
+            strip.setBackgroundColor(palette.background);
+            return;
+        }
         int theme = mKeyboardSwitcher.getThemeLayout();
         Resources res = getResources();
         int[] own = ownColorTheme(theme);
