@@ -2677,6 +2677,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        mKeyboardSwitcher.applyPendingPalette();
         hideEmojiPanel();
         dismissClipboardWindow();
         dropClipOffer(); // not shown yet: looked at again in the next field

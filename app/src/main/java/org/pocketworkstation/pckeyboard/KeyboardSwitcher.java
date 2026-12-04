@@ -752,9 +752,24 @@ public class KeyboardSwitcher implements
     /** The setting or the Omarchy wallpaper's colours changed: repaints when that changes anything. */
     private void onPaletteSourceChanged() {
         OmarchyPalette palette = OmarchyPalette.active(mInputMethodService);
-        if (palette == null && mPalette == null) return;
+        // The wallpaper reports its colours again when it shows again: nothing to redraw
+        if (palette == null ? mPalette == null : palette.equals(mPalette)) return;
+        // Rebuilt while up, the keyboard can be taken down by the app; it waits until hidden
+        if (mInputMethodService.isInputViewShown()) {
+            mPalettePending = true;
+            return;
+        }
         mPalette = palette;
         changeLatinKeyboardView(mLayoutId, true);
+    }
+
+    private boolean mPalettePending;
+
+    /** The keyboard went down: a palette that came while it was up is drawn now. */
+    void applyPendingPalette() {
+        if (!mPalettePending) return;
+        mPalettePending = false;
+        onPaletteSourceChanged();
     }
 
     /** The Omarchy palette the keyboard is drawn in, null for the theme's own colours. */

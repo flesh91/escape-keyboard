@@ -120,6 +120,18 @@ final class OmarchyPalette {
         return ColorUtils.calculateContrast(palette.text, palette.letter) >= 3 ? palette : null;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof OmarchyPalette)) return false;
+        OmarchyPalette p = (OmarchyPalette) o;
+        return light == p.light && background == p.background && accent == p.accent && text == p.text;
+    }
+
+    @Override
+    public int hashCode() {
+        return background * 31 + accent;
+    }
+
     /** The keys of the Google theme in these colours: the same states, insets and corners. */
     Drawable keyBackground(float density) {
         StateListDrawable keys = new StateListDrawable();
