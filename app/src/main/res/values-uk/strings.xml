@@ -553,4 +553,13 @@
     <string name="voice_engine_recognizer">%1$s (розпізнавання мовлення)</string>
     <string name="voice_engine_unavailable">Вибрана програма більше недоступна, використовується «Автоматично»</string>
     <string name="voice_engine_failed">Не вдалося запустити розпізнавання мовлення</string>
+    <string name="theme_name_mech">Механічна</string>
+    <string name="theme_name_retro">Ретро-термінал</string>
+    <string name="theme_variant_auto">Як у системі</string>
+    <string name="theme_variant_light">Світла</string>
+    <string name="theme_variant_dark">Темна</string>
+    <string name="theme_summary_auto">%1$s · як у системі</string>
+    <string name="theme_section_paired">Світла й темна</string>
+    <string name="theme_section_single">Один варіант</string>
+    <string name="theme_variant_auto_short">Авто</string>
 </resources>

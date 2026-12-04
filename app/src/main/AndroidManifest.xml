@@ -72,6 +72,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity android:name="ThemePickerActivity" android:exported="false"
+            android:theme="@style/Theme.HK"
+            android:label="@string/keyboard_layout" />
         <activity android:name="LicensesActivity" android:exported="false"
             android:theme="@style/Theme.HK"
             android:label="@string/title_licenses" />

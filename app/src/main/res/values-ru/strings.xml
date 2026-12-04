@@ -733,4 +733,13 @@
     <string name="voice_engine_recognizer">%1$s (распознавание речи)</string>
     <string name="voice_engine_unavailable">Выбранное приложение больше недоступно, используется «Автоматически»</string>
     <string name="voice_engine_failed">Не удалось запустить распознавание речи</string>
+    <string name="theme_name_mech">Механическая</string>
+    <string name="theme_name_retro">Ретро-терминал</string>
+    <string name="theme_variant_auto">Как в системе</string>
+    <string name="theme_variant_light">Светлая</string>
+    <string name="theme_variant_dark">Тёмная</string>
+    <string name="theme_summary_auto">%1$s · как в системе</string>
+    <string name="theme_section_paired">Светлая и тёмная</string>
+    <string name="theme_section_single">Один вариант</string>
+    <string name="theme_variant_auto_short">Авто</string>
 </resources>

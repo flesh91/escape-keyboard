@@ -17,6 +17,7 @@
 
 package org.pocketworkstation.pckeyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -62,6 +63,11 @@ public class KeyboardSwitcher implements
 
     public static final String DEFAULT_LAYOUT_ID = "0";
     public static final String PREF_KEYBOARD_LAYOUT = "pref_keyboard_layout";
+    // Light or dark for each theme that has both, under PREF_THEME_VARIANT + "_" + its id:
+    // "auto" (as the system, the default), "light" or "dark". PREF_THEME_VARIANT itself only
+    // marks the settings as moved over from the separate light and dark themes
+    public static final String PREF_THEME_VARIANT = "pref_theme_variant";
+    public static final String VARIANT_AUTO = "auto", VARIANT_LIGHT = "light", VARIANT_DARK = "dark";
     private static final int[] THEMES = new int[] {
         R.layout.input_ics,
         R.layout.input_gingerbread,
@@ -98,6 +104,10 @@ public class KeyboardSwitcher implements
     // theme, each with all its colours in values/colors_P.xml. THEMES holds the light
     // layout from FIRST_PAIRED_THEME on, this the dark one in the same order
     private static final int FIRST_PAIRED_THEME = 15;
+    // Google light and dark, Material dark and light: one theme each, light or dark by
+    // PREF_THEME_VARIANT (the light and dark ids stay for settings kept from before)
+    private static final int THEME_GOOGLE_LIGHT = 9, THEME_GOOGLE_DARK = 10;
+    private static final int THEME_MATERIAL_DARK = 4, THEME_MATERIAL_LIGHT = 5;
     private static final int[] PAIRED_DARK_THEMES = new int[] {
         R.layout.input_mech_dark,
         R.layout.input_keycap_dark, // 16: dropped, the Keycap fallback's dark half
@@ -179,8 +189,10 @@ public class KeyboardSwitcher implements
 
         final SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(ims);
+        migrateThemePrefs(prefs);
         sInstance.mLayoutId = Integer.valueOf(prefs.getString(
                 PREF_KEYBOARD_LAYOUT, DEFAULT_LAYOUT_ID));
+        sInstance.mThemeVariant = variant(prefs, sInstance.mLayoutId);
 
         prefs.registerOnSharedPreferenceChangeListener(sInstance);
 
@@ -640,33 +652,88 @@ public class KeyboardSwitcher implements
         return mInputView;
     }
 
+    private String mThemeVariant = VARIANT_AUTO;
+
     private int resolveTheme(int layoutId) {
-        if (layoutId == THEME_GOOGLE_SYSTEM || layoutId == THEME_GOOGLE_YOU
-                || layoutId == THEME_IOS_SYSTEM || layoutId == THEME_KEYCAP_SYSTEM) {
-            int night = mInputMethodService.getResources().getConfiguration().uiMode
-                    & Configuration.UI_MODE_NIGHT_MASK;
-            boolean dark = night == Configuration.UI_MODE_NIGHT_YES;
-            if (layoutId == THEME_IOS_SYSTEM) {
-                return dark ? R.layout.input_ios_dark : R.layout.input_ios_light;
-            }
-            if (layoutId == THEME_KEYCAP_SYSTEM) {
-                return dark ? R.layout.input_keycap_dark : R.layout.input_keycap;
-            }
-            if (layoutId == THEME_GOOGLE_YOU) {
-                return dark ? R.layout.input_google_you_dark : R.layout.input_google_you_light;
-            }
-            return dark ? R.layout.input_google_dark : R.layout.input_google_light;
-        }
-        int paired = layoutId - FIRST_PAIRED_THEME;
-        if (paired >= 0 && paired < PAIRED_DARK_THEMES.length && isNightMode()) {
-            return PAIRED_DARK_THEMES[paired];
-        }
-        return THEMES[layoutId];
+        return themeLayout(layoutId, isDark(mInputMethodService, mThemeVariant));
     }
 
-    private boolean isNightMode() {
-        return (mInputMethodService.getResources().getConfiguration().uiMode
+    static String variantKey(int id) {
+        return PREF_THEME_VARIANT + "_" + id;
+    }
+
+    /** The light or dark choice of a theme: "auto", "light" or "dark". */
+    static String variant(SharedPreferences prefs, int id) {
+        return prefs.getString(variantKey(id), VARIANT_AUTO);
+    }
+
+    /** Light or dark: as chosen, or as the system with "auto". */
+    static boolean isDark(Context context, String variant) {
+        if (VARIANT_DARK.equals(variant)) return true;
+        if (VARIANT_LIGHT.equals(variant)) return false;
+        return (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Whether the theme comes in a light and a dark variant. */
+    static boolean hasLightAndDark(int id) {
+        int paired = id - FIRST_PAIRED_THEME;
+        return id == THEME_GOOGLE_SYSTEM || id == THEME_GOOGLE_LIGHT || id == THEME_GOOGLE_DARK
+                || id == THEME_GOOGLE_YOU || id == THEME_IOS_SYSTEM || id == THEME_KEYCAP_SYSTEM
+                || id == THEME_MATERIAL_DARK || id == THEME_MATERIAL_LIGHT
+                || (paired >= 0 && paired < PAIRED_DARK_THEMES.length);
+    }
+
+    /** The layout of a theme, its light or dark variant where it has both. */
+    static int themeLayout(int id, boolean dark) {
+        if (id < 0 || id >= THEMES.length) id = Integer.parseInt(DEFAULT_LAYOUT_ID);
+        switch (id) {
+        case THEME_GOOGLE_SYSTEM:
+        case THEME_GOOGLE_LIGHT:
+        case THEME_GOOGLE_DARK:
+            return dark ? R.layout.input_google_dark : R.layout.input_google_light;
+        case THEME_GOOGLE_YOU:
+            return dark ? R.layout.input_google_you_dark : R.layout.input_google_you_light;
+        case THEME_IOS_SYSTEM:
+            return dark ? R.layout.input_ios_dark : R.layout.input_ios_light;
+        case THEME_KEYCAP_SYSTEM:
+            return dark ? R.layout.input_keycap_dark : R.layout.input_keycap;
+        case THEME_MATERIAL_DARK:
+        case THEME_MATERIAL_LIGHT:
+            return dark ? R.layout.input_material_dark : R.layout.input_material_light;
+        }
+        int paired = id - FIRST_PAIRED_THEME;
+        if (paired >= 0 && paired < PAIRED_DARK_THEMES.length && dark) {
+            return PAIRED_DARK_THEMES[paired];
+        }
+        return THEMES[id];
+    }
+
+    /**
+     * Once, from the settings kept before light and dark became a choice of their own:
+     * Google light/dark and Material dark/light become one theme each with that variant
+     * fixed; the themes that followed the system keep following it.
+     */
+    static void migrateThemePrefs(SharedPreferences prefs) {
+        if (prefs.contains(PREF_THEME_VARIANT)) return;
+        String id = prefs.getString(PREF_KEYBOARD_LAYOUT, DEFAULT_LAYOUT_ID);
+        String variant = VARIANT_AUTO;
+        if (String.valueOf(THEME_GOOGLE_LIGHT).equals(id)) {
+            id = String.valueOf(THEME_GOOGLE_SYSTEM);
+            variant = VARIANT_LIGHT;
+        } else if (String.valueOf(THEME_GOOGLE_DARK).equals(id)) {
+            id = String.valueOf(THEME_GOOGLE_SYSTEM);
+            variant = VARIANT_DARK;
+        } else if (String.valueOf(THEME_MATERIAL_DARK).equals(id)) {
+            id = String.valueOf(THEME_MATERIAL_LIGHT);
+            variant = VARIANT_DARK;
+        } else if (String.valueOf(THEME_MATERIAL_LIGHT).equals(id)) {
+            variant = VARIANT_LIGHT;
+        }
+        SharedPreferences.Editor edit = prefs.edit().putString(PREF_THEME_VARIANT, VARIANT_AUTO);
+        if (!VARIANT_AUTO.equals(variant)) edit.putString(variantKey(Integer.parseInt(id)), variant);
+        if (prefs.contains(PREF_KEYBOARD_LAYOUT)) edit.putString(PREF_KEYBOARD_LAYOUT, id);
+        edit.apply();
     }
 
     /** Layout resource of the theme in use, with "follow system" resolved. */
@@ -724,8 +791,12 @@ public class KeyboardSwitcher implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
             String key) {
         if (PREF_KEYBOARD_LAYOUT.equals(key)) {
-            changeLatinKeyboardView(Integer.valueOf(sharedPreferences
-                    .getString(key, DEFAULT_LAYOUT_ID)), true);
+            int id = Integer.valueOf(sharedPreferences.getString(key, DEFAULT_LAYOUT_ID));
+            mThemeVariant = variant(sharedPreferences, id);
+            changeLatinKeyboardView(id, true);
+        } else if (variantKey(mLayoutId).equals(key)) {
+            mThemeVariant = variant(sharedPreferences, mLayoutId);
+            changeLatinKeyboardView(mLayoutId, true);
         }
     }
 

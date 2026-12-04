@@ -974,4 +974,19 @@
     <string-array name="voice_engine_values" translatable="false">
         <item>auto</item>
     </string-array>
+    <string name="theme_name_google" translatable="false">Google</string>
+    <string name="theme_name_you" translatable="false">Google Material You</string>
+    <string name="theme_name_cupertino" translatable="false">Cupertino</string>
+    <string name="theme_name_keycap" translatable="false">Keycap</string>
+    <string name="theme_name_material" translatable="false">Material</string>
+    <string name="theme_name_mech">Mechanical</string>
+    <string name="theme_name_retro">Retro terminal</string>
+    <string name="theme_variant_auto">Follow system theme</string>
+    <string name="theme_variant_light">Light</string>
+    <string name="theme_variant_dark">Dark</string>
+    <string name="theme_summary_auto">%1$s · follows system theme</string>
+    <string name="theme_summary_variant" translatable="false">%1$s · %2$s</string>
+    <string name="theme_section_paired">Light and dark</string>
+    <string name="theme_section_single">One variant</string>
+    <string name="theme_variant_auto_short">Auto</string>
 </resources>
