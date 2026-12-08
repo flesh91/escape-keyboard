@@ -130,6 +130,12 @@ public final class GlobalKeyboardSettings {
     // Read by KeyboardSwitcher
     public int keyboardMode = 0;
     public boolean useExtension = false;
+    // The extension row's keys: "symbols" (the layout's own) or "navigation" (kbd_row_nav)
+    public String extensionRowKeys = "symbols";
+    // The arrow keys in the bottom row; off gives their room to the space bar
+    public boolean bottomRowArrows = true;
+    // 11 columns in portrait for the languages whose letters make three rows of 11 (uk, ru)
+    public boolean narrowRows = false;
     //
     // Read by LatinKeyboardView and KeyboardSwitcher
     public float keyboardHeightPercent = 40.0f; // percent of screen height
@@ -232,6 +238,24 @@ public final class GlobalKeyboardSettings {
             public void set(String val) { suggestedPunctuation = val; }
             public String getDefault() { return res.getString(R.string.suggested_punctuations_default); }
             public int getFlags() { return FLAG_PREF_NEW_PUNC_LIST; }
+        });
+
+        addStringPref("pref_extension_row_keys", new StringPref() {
+            public void set(String val) { extensionRowKeys = val; }
+            public String getDefault() { return "symbols"; }
+            public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
+        });
+
+        addBooleanPref("pref_bottom_row_arrows", new BooleanPref() {
+            public void set(boolean val) { bottomRowArrows = val; }
+            public boolean getDefault() { return true; }
+            public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
+        });
+
+        addBooleanPref("pref_narrow_rows", new BooleanPref() {
+            public void set(boolean val) { narrowRows = val; }
+            public boolean getDefault() { return false; }
+            public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });
 
         addStringPref("pref_hint_raise", new StringPref() {

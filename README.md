@@ -26,6 +26,10 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
 
 **Layouts and languages**
 - Compact 5-row, full 5-row and 4-row layouts.
+- For narrow phones, optional: Ukrainian and Russian with 11 keys in a row in portrait
+  (three rows of 11 letters); the compact layout's extra row as navigation keys (Esc, Del,
+  Tab, Home, End, arrows), with emoji, clipboard, voice and next-language keys in place of
+  the bottom row's arrows.
 - Ukrainian and Russian ЙЦУКЕН in the compact layout, about 30 languages in
   compact form and 40+ overall; ₴ on the long press of $ and 4.
 - English in Dvorak, Colemak, Colemak-DH, Workman, QWERTZ and AZERTY (with the English

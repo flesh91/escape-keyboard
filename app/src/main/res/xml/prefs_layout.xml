@@ -43,6 +43,31 @@
         android:summaryOn="@string/summary_extension_row_portrait_true"
         android:summaryOff="@string/summary_extension_row_portrait_false"
         />
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
+        android:key="pref_extension_row_keys"
+        android:title="@string/title_extension_row_keys"
+        android:entries="@array/extension_row_keys_entries"
+        android:entryValues="@array/extension_row_keys_values"
+        android:defaultValue="symbols"
+        android:dependency="extension_row_portrait"
+        android:persistent="true"
+        />
+        <SwitchPreferenceCompat
+        android:key="pref_bottom_row_arrows"
+        android:title="@string/title_bottom_row_arrows"
+        android:summaryOn="@string/summary_bottom_row_arrows_true"
+        android:summaryOff="@string/summary_bottom_row_arrows_false"
+        android:defaultValue="true"
+        android:persistent="true"
+        />
+        <SwitchPreferenceCompat
+        android:key="pref_narrow_rows"
+        android:title="@string/title_narrow_rows"
+        android:summaryOn="@string/summary_narrow_rows_true"
+        android:summaryOff="@string/summary_narrow_rows_false"
+        android:defaultValue="false"
+        android:persistent="true"
+        />
     </PreferenceCategory>
 
     <PreferenceCategory

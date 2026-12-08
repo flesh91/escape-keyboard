@@ -574,6 +574,17 @@
     <string name="cat_appearance_theme">Тема</string>
     <string name="cat_appearance_keys">Клавіші</string>
     <string name="cat_appearance_labels">Підписи на клавішах</string>
+    <string name="title_extension_row_keys">Клавіші додаткового ряду</string>
+    <string-array name="extension_row_keys_entries">
+        <item>Символи: ` - \\ ; = [ ]</item>
+        <item>Навігація: Esc, Del, Tab, Home, End, стрілки</item>
+    </string-array>
+    <string name="title_bottom_row_arrows">Стрілки в нижньому ряду</string>
+    <string name="summary_bottom_row_arrows_true">Стрілки праворуч від пробілу (з додатковим рядом «Навігація» вони вгорі, а тут клавіші, як нижче)</string>
+    <string name="summary_bottom_row_arrows_false">Замість стрілок: емодзі, буфер обміну, голосове введення й наступна мова</string>
+    <string name="title_narrow_rows">11 клавіш у ряду (вузькі телефони)</string>
+    <string name="summary_narrow_rows_true">Українська й російська вертикально: 3 ряди по 11 літер, клавіші ширші; Shift і Enter у нижньому ряду, стрілки в додатковому ряду «Навігація»</string>
+    <string name="summary_narrow_rows_false">Українська й російська: 12 клавіш у ряду, як зазвичай</string>
     <string name="title_hint_raise">Висота додаткових символів</string>
     <string name="summary_hint_raise">Піднімає маленькі символи на клавішах (відʼємне значення опускає); 0 означає звичне місце</string>
     <string name="title_key_gap">Проміжки між клавішами</string>

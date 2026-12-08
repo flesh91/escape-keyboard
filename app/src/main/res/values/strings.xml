@@ -1001,6 +1001,21 @@
     <string name="cat_appearance_theme">Theme</string>
     <string name="cat_appearance_keys">Keys</string>
     <string name="cat_appearance_labels">Labels on the keys</string>
+    <string name="title_extension_row_keys">Keys of the extra row</string>
+    <string-array name="extension_row_keys_entries">
+        <item>Symbols: ` - \\ ; = [ ]</item>
+        <item>Navigation: Esc, Del, Tab, Home, End, arrows</item>
+    </string-array>
+    <string name="title_bottom_row_arrows">Arrows in the bottom row</string>
+    <string name="summary_bottom_row_arrows_true">The arrow keys are right of the space bar (with the navigation extra row they are on top, and these places get the keys below)</string>
+    <string name="summary_bottom_row_arrows_false">Instead of the arrows: emoji, clipboard, voice input and the next language</string>
+    <string-array name="extension_row_keys_values" translatable="false">
+        <item>symbols</item>
+        <item>navigation</item>
+    </string-array>
+    <string name="title_narrow_rows">11 keys in a row (narrow phones)</string>
+    <string name="summary_narrow_rows_true">Ukrainian and Russian in portrait: 3 rows of 11 letters, wider keys; Shift and Enter in the bottom row, the arrows in the navigation extra row</string>
+    <string name="summary_narrow_rows_false">Ukrainian and Russian: 12 keys in a row, as usual</string>
     <string name="title_hint_raise">Height of the extra symbols</string>
     <string name="summary_hint_raise">Raises the small symbols on the keys (negative lowers them); 0 is where they have always been</string>
     <string name="title_key_gap">Gaps between keys</string>

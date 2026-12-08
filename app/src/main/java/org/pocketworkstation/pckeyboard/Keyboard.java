@@ -1223,6 +1223,13 @@ public class Keyboard {
                         if (currentRow.extension) {
                             if (mUseExtension) {
                                 ++mExtensionRowCount;
+                                if ("navigation".equals(LatinIME.sKeyboardSettings.extensionRowKeys)) {
+                                    // the navigation row in place of this one (setting)
+                                    skipToEndOfRow(parser);
+                                    inRow = false;
+                                    y = loadRows(context, R.xml.kbd_row_nav, y);
+                                    continue;
+                                }
                             } else {
                                 skipRow = true;
                             }
@@ -1288,6 +1295,50 @@ public class Keyboard {
     }
 
     /**
+     * Rows from another layout file put in at height y (its Keyboard tag isn't read: the rows
+     * carry their widths). Returns the height below them.
+     */
+    private int loadRows(Context context, int xml, int y) {
+        Resources res = context.getResources();
+        XmlResourceParser parser = res.getXml(xml);
+        try {
+            float x = 0;
+            Row row = null;
+            Key key = null;
+            boolean inKey = false;
+            int event;
+            while ((event = parser.next()) != XmlResourceParser.END_DOCUMENT) {
+                if (event == XmlResourceParser.START_TAG) {
+                    if (TAG_ROW.equals(parser.getName())) {
+                        x = 0;
+                        row = createRowFromXml(res, parser);
+                    } else if (TAG_KEY.equals(parser.getName()) && row != null) {
+                        inKey = true;
+                        key = createKeyFromXml(res, row, Math.round(x), y, parser);
+                        key.realX = x;
+                        if (key.codes != null) mKeys.add(key);
+                    }
+                } else if (event == XmlResourceParser.END_TAG) {
+                    if (inKey) {
+                        inKey = false;
+                        x += key.realGap + key.realWidth;
+                        if (x > mTotalWidth) mTotalWidth = Math.round(x);
+                    } else if (TAG_ROW.equals(parser.getName()) && row != null) {
+                        y += row.verticalGap + row.defaultHeight;
+                        mRowCount++;
+                        row = null;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Parse error:" + e);
+        } finally {
+            parser.close();
+        }
+        return y;
+    }
+
+    /**
      * A row of the digits 1 to 0 and one more key (Backspace) over a row of letters: each
      * digit takes the place and width of the key under it, so the columns line up whatever
      * the letter row's width in this language, and the last key takes the rest of the row.
@@ -1329,6 +1380,12 @@ public class Keyboard {
             last.realWidth = end.realX + end.realWidth - from.realX;
             last.width = Math.round(last.realWidth);
         }
+    }
+
+    /** Whether the extension row is shown with the navigation keys (arrows) in it. */
+    boolean hasNavigationRow() {
+        return mExtensionRowCount > 0
+                && "navigation".equals(LatinIME.sKeyboardSettings.extensionRowKeys);
     }
 
     public void setKeyboardWidth(int newWidth) {

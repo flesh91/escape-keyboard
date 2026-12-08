@@ -9,7 +9,7 @@ android {
         minSdk 21
         targetSdk 37
         // The build number is the version code and the last part of the version name
-        versionCode 197
+        versionCode 198
         versionName "1.0.${versionCode}"
         externalNativeBuild {
             cmake {

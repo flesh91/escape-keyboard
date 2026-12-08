@@ -156,6 +156,7 @@ public class LatinKeyboard extends Keyboard {
         mVerticalGap = super.getVerticalGap();
         if (mIsAlphaKeyboard) addRowSymbols();
         applySpaceLeftKey(res);
+        replaceBottomArrows(res);
         if (!"settings".equals(LatinIME.sKeyboardSettings.settingsKeyMode)) {
             for (Key k : getKeys()) {
                 if (k.codes != null && k.codes.length > 0
@@ -231,6 +232,14 @@ public class LatinKeyboard extends Keyboard {
         if ("tab".equals(mode)) {
             // Tab stays; its long press offers the keys it can be swapped for
             left.popupResId = R.xml.popup_space_left_tab;
+            if (hasNavigationRow()) {
+                // Tab is in the navigation row above: here the settings, not a second Tab
+                left.codes = new int[] { LatinKeyboardView.KEYCODE_OPTIONS };
+                left.label = null;
+                left.text = null;
+                left.icon = res.getDrawable(R.drawable.sym_keyboard_settings);
+                left.iconPreview = null;
+            }
             return;
         }
         left.label = null;
@@ -255,6 +264,63 @@ public class LatinKeyboard extends Keyboard {
             left.icon = res.getDrawable(R.drawable.sym_keyboard_language);
             left.iconPreview = null;
             left.popupResId = R.xml.popup_space_left_language;
+        }
+    }
+
+    /**
+     * The arrows of the bottom row given over, when the navigation row above has them or the
+     * setting takes them away: the space bar stays where it is, and the four places right of
+     * it get emoji, the clipboard, voice input and the next language (Tab for the one the key
+     * left of space is already).
+     */
+    private void replaceBottomArrows(Resources res) {
+        if (mSpaceKey == null) return;
+        if (LatinIME.sKeyboardSettings.bottomRowArrows && !hasNavigationRow()) return;
+        java.util.List<Key> arrows = new java.util.ArrayList<>();
+        for (Key k : getKeys()) {
+            if (k.y != mSpaceKey.y || k.x < mSpaceKey.x || k.codes == null || k.codes.length == 0) continue;
+            int c = k.codes[0];
+            if (c == LatinKeyboardView.KEYCODE_DPAD_LEFT || c == LatinKeyboardView.KEYCODE_DPAD_DOWN
+                    || c == LatinKeyboardView.KEYCODE_DPAD_UP || c == LatinKeyboardView.KEYCODE_DPAD_RIGHT) {
+                arrows.add(k);
+            }
+        }
+        if (arrows.size() != 4) return;
+        java.util.Collections.sort(arrows, (a, b) -> Integer.compare(a.x, b.x));
+        String left = LatinIME.sKeyboardSettings.spaceLeftKey;
+        String[] modes = {"emoji", "clipboard", "voice", "language"};
+        for (int i = 0; i < 4; i++) {
+            Key k = arrows.get(i);
+            String mode = modes[i].equals(left) ? "tab" : modes[i];
+            k.label = null;
+            k.text = null;
+            k.isCursor = false;
+            k.repeatable = false;
+            k.iconPreview = null;
+            switch (mode) {
+            case "emoji":
+                k.codes = new int[] { LatinKeyboardView.KEYCODE_EMOJI };
+                k.icon = res.getDrawable(R.drawable.sym_keyboard_emoji);
+                break;
+            case "clipboard":
+                k.codes = new int[] { LatinKeyboardView.KEYCODE_CLIPBOARD };
+                k.icon = res.getDrawable(R.drawable.sym_keyboard_clipboard);
+                break;
+            case "voice":
+                k.codes = new int[] { LatinKeyboardView.KEYCODE_VOICE };
+                k.icon = res.getDrawable(R.drawable.sym_keyboard_mic);
+                k.iconPreview = res.getDrawable(R.drawable.sym_keyboard_feedback_mic);
+                break;
+            case "language":
+                k.codes = new int[] { LatinKeyboardView.KEYCODE_NEXT_LANGUAGE };
+                k.icon = res.getDrawable(R.drawable.sym_keyboard_language);
+                break;
+            default:
+                k.codes = new int[] { 9 };
+                k.icon = res.getDrawable(R.drawable.sym_keyboard_tab);
+                k.iconPreview = res.getDrawable(R.drawable.sym_keyboard_feedback_tab);
+                break;
+            }
         }
     }
 

@@ -124,6 +124,21 @@ public class KeyboardSwitcher implements
     private static final int KBD_FULL = R.xml.kbd_full;
     private static final int KBD_FULL_FN = R.xml.kbd_full_fn;
     private static final int KBD_COMPACT = R.xml.kbd_compact;
+    // 11 columns (setting "pref_narrow_rows"): only for these languages, in portrait
+    private static final java.util.Set<String> NARROW_LANGUAGES =
+            new java.util.HashSet<>(java.util.Arrays.asList("uk", "ru"));
+
+    /** The compact layout: with 11 columns when that is set and the language has it. */
+    static int compactLayout(android.content.Context context) {
+        GlobalKeyboardSettings s = LatinIME.sKeyboardSettings;
+        boolean portrait = context.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        java.util.Locale locale = s.inputLocale;
+        // ru-rEN is English letters (passwords): it keeps its own layout
+        boolean narrowLanguage = locale != null && NARROW_LANGUAGES.contains(locale.getLanguage())
+                && !"EN".equals(locale.getCountry());
+        return s.narrowRows && portrait && narrowLanguage ? R.xml.kbd_compact_narrow : KBD_COMPACT;
+    }
     private static final int KBD_COMPACT_FN = R.xml.kbd_compact_fn;
 
     private LatinKeyboardView mInputView;
@@ -411,7 +426,7 @@ public class KeyboardSwitcher implements
             case MODE_EMAIL:
             case MODE_IM:
             case MODE_WEB:
-                return new KeyboardId(mFullMode == 1 ? KBD_COMPACT : KBD_FULL,
+                return new KeyboardId(mFullMode == 1 ? compactLayout(mInputMethodService) : KBD_FULL,
                         KEYBOARDMODE_NORMAL, true, hasVoice);
             }
         }
