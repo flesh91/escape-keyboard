@@ -130,6 +130,9 @@ public class SeekBarPreference extends Preference {
             }
             setVal(newVal);
             valText.setText(formatFloatDisplay(mVal));
+            if (sLiveListener != null && getKey() != null) {
+                sLiveListener.onLiveChange(getKey(), liveValue());
+            }
         });
         slider.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
             @Override
@@ -144,5 +147,17 @@ public class SeekBarPreference extends Preference {
 
     public void onChange(float val) {
         // override in subclasses
+    }
+
+    /** Told of every value while a slider is dragged (the keyboard preview in settings). */
+    interface LiveListener {
+        void onLiveChange(String key, String val);
+    }
+
+    static LiveListener sLiveListener;
+
+    /** The value as it is saved, for the live listener. */
+    protected String liveValue() {
+        return String.valueOf(mVal);
     }
 }

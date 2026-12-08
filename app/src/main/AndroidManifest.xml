@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.READ_USER_DICTIONARY" />
     <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY" />
+    <!-- Only for the optional notification that brings up the keyboard (KeyboardNotification) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Visible packages: dictionary plugin packs (PluginManager) and voice typing keyboards -->
     <queries>
         <intent>
@@ -82,6 +84,12 @@
             android:theme="@style/Theme.HK.Dialog"
             android:label="@string/clipboard_edit_title"
             android:excludeFromRecents="true"
+            android:taskAffinity="" />
+        <!-- The keyboard notification's tap: closes the shade and finishes at once -->
+        <activity android:name="KeyboardNotification$ShowActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
             android:taskAffinity="" />
         <!-- Asks the speech recognizer app picked in the settings, see VoiceRecognitionActivity -->
         <activity android:name="VoiceRecognitionActivity" android:exported="false"

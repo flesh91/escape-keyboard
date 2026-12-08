@@ -206,7 +206,6 @@
     <string name="title_force_keyboard_on">Показувати екранну клавіатуру</string>
     <string name="summary_force_keyboard_on_true">Завжди</string>
     <string name="summary_force_keyboard_on_false">Коли немає апаратної клавіатури</string>
-    <string name="title_keyboard_notification">Постійне сповіщення</string>
     <string name="summary_keyboard_notification_true">Відкривати клавіатуру натисканням на сповіщення</string>
     <string name="summary_keyboard_notification_false">Без сповіщення</string>
     <string name="title_application_category">Налаштування для окремих застосунків</string>
@@ -566,4 +565,13 @@
     <string name="summary_omarchy_palette_off">Клавіші лишаються у вибраній темі</string>
     <string name="summary_omarchy_palette_on">У кольорах живих шпалер «Omarchy» з omalauncher, разом із його темою</string>
     <string name="summary_omarchy_palette_none">Поставте живі шпалери «Omarchy» в omalauncher (меню «Стиль»), щоб отримати кольори його теми; доти діє вибрана тема</string>
+    <string name="title_hint_raise">Висота додаткових символів</string>
+    <string name="summary_hint_raise">Піднімає маленькі символи на клавішах (відʼємне значення опускає); 0 означає звичне місце</string>
+    <string name="title_key_gap">Проміжки між клавішами</string>
+    <string name="summary_key_gap">Для тем з окремими плитками клавіш (Google, Cupertino тощо): 100% означає проміжок самої теми, менше робить клавіші ширшими</string>
+    <string name="title_keyboard_notification">Сповіщення для виклику клавіатури</string>
+    <string name="summary_keyboard_notification">Постійне сповіщення: торкніться його, щоб відкрити клавіатуру в полі, де вона не з\'являється сама</string>
+    <string name="notification_channel_keyboard">Виклик клавіатури</string>
+    <string name="notification_keyboard_text">Торкніться, щоб відкрити клавіатуру</string>
+    <string name="notification_keyboard_settings">Налаштування</string>
 </resources>

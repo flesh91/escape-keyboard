@@ -173,9 +173,10 @@ public class LatinKeyboard extends Keyboard {
     };
 
     /**
-     * Adds a sign after the letter's own long-press characters (ё, ґ, é stay first). With the
-     * digit row on, the digits have already gone from the top row's popups, so the sign is
-     * the first one there and shows as the key's hint.
+     * Puts the sign first in the letter's long-press panel, so it shows as the key's hint,
+     * before accents (é, ß); only a digit (no digit row) and the language's own letters
+     * (ё, ъ, ґ, ї) stay before it, as they are typed far more often. With the digit row on,
+     * the digits have already gone from the top row's popups.
      */
     private void addRowSymbols() {
         String lang = LatinIME.sKeyboardSettings.inputLocale == null ? ""
@@ -201,7 +202,12 @@ public class LatinKeyboard extends Keyboard {
                 String popup = k.popupCharacters == null ? "" : k.popupCharacters.toString();
                 char sign = signs.charAt(i);
                 if (popup.indexOf(sign) >= 0) continue;
-                k.popupCharacters = popup + sign;
+                int at = 0;
+                while (at < popup.length() && (Character.isDigit(popup.charAt(at))
+                        || Character.UnicodeScript.of(popup.charAt(at)) == Character.UnicodeScript.CYRILLIC)) {
+                    at++;
+                }
+                k.popupCharacters = popup.substring(0, at) + sign + popup.substring(at);
                 if (k.x >= getMinWidth() / 2) k.popupReversed = true;  // as fixAltChars does
             }
         }
@@ -211,16 +217,22 @@ public class LatinKeyboard extends Keyboard {
      * The Tab key left of the space bar can be swapped for emoji, voice input, the clipboard or
      * the next language
      * (setting "pref_settings_key", shared with the gear); its long-press popup keeps Tab and Settings.
+ * Left as Tab, its long press offers all of them.
      */
     private void applySpaceLeftKey(Resources res) {
         String mode = LatinIME.sKeyboardSettings.spaceLeftKey;
-        if (mSpaceKey == null || "tab".equals(mode)) return;
+        if (mSpaceKey == null) return;
         Key left = null;
         for (Key k : getKeys()) {
             if (k.y != mSpaceKey.y || k.x >= mSpaceKey.x) continue;
             if (left == null || k.x > left.x) left = k;
         }
         if (left == null || left.codes == null || left.codes.length == 0 || left.codes[0] != 9) return;
+        if ("tab".equals(mode)) {
+            // Tab stays; its long press offers the keys it can be swapped for
+            left.popupResId = R.xml.popup_space_left_tab;
+            return;
+        }
         left.label = null;
         left.text = null;
         if ("emoji".equals(mode)) {

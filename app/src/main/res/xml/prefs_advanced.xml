@@ -48,6 +48,13 @@
         android:entries="@array/voice_input_modes"
         android:defaultValue="@string/voice_mode_symbols"
         />
+        <SwitchPreferenceCompat
+        android:key="pref_keyboard_notification"
+        android:title="@string/title_keyboard_notification"
+        android:summary="@string/summary_keyboard_notification"
+        android:persistent="true"
+        android:defaultValue="false"
+        />
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:key="pref_voice_engine"
         android:title="@string/title_voice_engine"

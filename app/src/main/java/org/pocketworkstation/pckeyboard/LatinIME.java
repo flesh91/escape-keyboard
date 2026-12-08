@@ -447,6 +447,7 @@ public class LatinIME extends InputMethodService implements
         Log.i("PCKeyboard", "onCreate(), os.version=" + System.getProperty("os.version"));
         KeyboardSwitcher.init(this);
         super.onCreate();
+        KeyboardNotification.update(this);
         sInstance = this;
         mGestureEngine = new GestureTypingEngine(this);
         // setStatusIcon(R.drawable.ime_qwerty);
@@ -678,6 +679,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        KeyboardNotification.cancel(this);  // another keyboard took over
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         if (clipboard != null && mClipListener != null) {
             clipboard.removePrimaryClipChangedListener(mClipListener);
@@ -1172,6 +1174,7 @@ public class LatinIME extends InputMethodService implements
     private static final int MACRO_VOL_UP = 18;
     private static final int MACRO_VOL_DOWN = 19;
     private static final int MACRO_MUTE = 20;
+    private static final int MACRO_PASTE_PLAIN = 21;
 
     /** One key of the row: a key code, a modifier (alone or with a key), or text to type. */
     static final class MacroKey {
@@ -1280,6 +1283,7 @@ public class LatinIME extends InputMethodService implements
         case "copy": k.action = MACRO_COPY; k.label = "Copy"; break;
         case "cut": k.action = MACRO_CUT; k.label = "Cut"; break;
         case "paste": k.action = MACRO_PASTE; k.label = "Paste"; break;
+        case "pasteplain": k.action = MACRO_PASTE_PLAIN; k.label = "Paste text"; break;
         case "selectall": k.action = MACRO_SELECT_ALL; k.label = "Sel all"; break;
         case "selectword": k.action = MACRO_SELECT_WORD; k.label = "Sel word"; break;
         case "undo": k.action = MACRO_UNDO; k.label = "Undo"; break;
@@ -1501,6 +1505,13 @@ public class LatinIME extends InputMethodService implements
         case MACRO_PASTE:
             if (!ic.performContextMenuAction(android.R.id.paste)) pasteClipboardText(ic);
             break;
+        case MACRO_PASTE_PLAIN:
+            // the text alone: no links, styles or other markup the copy carried
+            if (Build.VERSION.SDK_INT < 23
+                    || !ic.performContextMenuAction(android.R.id.pasteAsPlainText)) {
+                pasteClipboardText(ic);
+            }
+            break;
         case MACRO_SELECT_ALL:
             if (!ic.performContextMenuAction(android.R.id.selectAll) && !isTerminalEditor()) {
                 sendCtrlShortcut(ic, KeyEvent.KEYCODE_A, false);
@@ -1550,7 +1561,7 @@ public class LatinIME extends InputMethodService implements
             // not the active keyboard
         }
         if (!TextUtils.isEmpty(text)) {
-            ic.commitText(text, 1);
+            ic.commitText(text.toString(), 1);  // plain text, without the copy's styles
         } else {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_PASTE);
         }
@@ -2083,6 +2094,11 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onStartInput(EditorInfo attribute, boolean restarting) {
         super.onStartInput(attribute, restarting);
+        // The keyboard notification was tapped: the field coming back gets the keyboard
+        if (KeyboardNotification.takeShowRequest() && attribute != null
+                && attribute.inputType != InputType.TYPE_NULL && Build.VERSION.SDK_INT >= 28) {
+            mHandler.postDelayed(() -> requestShowSelf(0), 150);
+        }
         if (sVoiceText == null || attribute == null) return;
         if (SystemClock.uptimeMillis() > sVoiceTextUntil) {
             sVoiceText = null;
@@ -4406,13 +4422,22 @@ public class LatinIME extends InputMethodService implements
         return sKeyboardSettings.capsLock ? Keyboard.SHIFT_CAPS_LOCKED : Keyboard.SHIFT_LOCKED;
     }
 
-    // Rotate through shift states by successively pressing and releasing the Shift key.
+    // Two taps of Shift this close make the lock; a slower second tap only turns Shift off
+    private static final long SHIFT_DOUBLE_TAP_MS = 400;
+    private static long sLastShiftTap;
+
+    // Rotate through shift states by successively pressing and releasing the Shift key: one
+    // tap for one capital, a quick double tap for the lock (as Gboard), a tap to end either.
     private static int nextShiftState(int prevState, boolean allowCapsLock) {
         if (allowCapsLock) {
+            long now = android.os.SystemClock.uptimeMillis();
+            boolean quick = now - sLastShiftTap < SHIFT_DOUBLE_TAP_MS;
+            sLastShiftTap = now;
             if (prevState == Keyboard.SHIFT_OFF) {
                 return Keyboard.SHIFT_ON;
             } else if (prevState == Keyboard.SHIFT_ON) {
-                return getCapsOrShiftLockState();
+                // Shift turned on by the sentence start or a tap long ago: off again
+                return quick ? getCapsOrShiftLockState() : Keyboard.SHIFT_OFF;
             } else {
                 return Keyboard.SHIFT_OFF;
             }
@@ -5387,6 +5412,7 @@ public class LatinIME extends InputMethodService implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
             String key) {
         Log.i("PCKeyboard", "onSharedPreferenceChanged()");
+        if (KeyboardNotification.PREF.equals(key)) KeyboardNotification.update(this);
         boolean needReload = false;
         Resources res = getResources();
         

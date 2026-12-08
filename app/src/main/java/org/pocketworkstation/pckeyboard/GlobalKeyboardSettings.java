@@ -95,6 +95,8 @@ public final class GlobalKeyboardSettings {
     //
     // Read by LatinKeyboardBaseView
     public float labelScalePref = 1.0f;
+    public float keyGap = 100;  // % of the theme's gaps between its tile keys
+    public float hintRaise = 0;  // dp the hint labels are drawn higher (less: lower)
     // Rounding of the keyboard's top corners in dp, 0 = square
     public float topCornerRadius = 20f;
     // Space bar swipe: "language" switches it, "cursor" moves the cursor
@@ -230,6 +232,18 @@ public final class GlobalKeyboardSettings {
             public void set(String val) { suggestedPunctuation = val; }
             public String getDefault() { return res.getString(R.string.suggested_punctuations_default); }
             public int getFlags() { return FLAG_PREF_NEW_PUNC_LIST; }
+        });
+
+        addStringPref("pref_hint_raise", new StringPref() {
+            public void set(String val) { hintRaise = Float.valueOf(val); }
+            public String getDefault() { return "0"; }
+            public int getFlags() { return FLAG_PREF_RECREATE_INPUT_VIEW; }
+        });
+
+        addStringPref("pref_key_gap", new StringPref() {
+            public void set(String val) { keyGap = Float.valueOf(val); }
+            public String getDefault() { return "100"; }
+            public int getFlags() { return FLAG_PREF_RECREATE_INPUT_VIEW; }
         });
 
         addStringPref("pref_label_scale_v2", new StringPref() {
@@ -447,6 +461,17 @@ public final class GlobalKeyboardSettings {
         }
     }
     
+    /**
+     * A slider's value while it is being dragged, before it is saved: the settings preview
+     * draws with it. Returns false for a key that is not a setting kept here.
+     */
+    public boolean setLive(String key, String val) {
+        StringPref pref = mStringPrefs.get(key);
+        if (pref == null) return false;
+        pref.set(val);
+        return true;
+    }
+
     public void sharedPreferenceChanged(SharedPreferences prefs, String key) {
         boolean found = false;
         mCurrentFlags = FLAG_PREF_NONE;

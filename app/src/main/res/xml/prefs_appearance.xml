@@ -35,6 +35,16 @@
         android:persistent="true"
         android:title="@string/title_label_scale" />
         <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="100"
+        hk:minValue="0"
+        hk:maxValue="100"
+        hk:step="10"
+        hk:displayFormat="%.0f%%"
+        android:key="pref_key_gap"
+        android:persistent="true"
+        android:title="@string/title_key_gap"
+        android:summary="@string/summary_key_gap" />
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
         android:defaultValue="20"
         hk:minValue="0"
         hk:maxValue="40"
@@ -43,6 +53,8 @@
         android:key="pref_top_corner_radius"
         android:persistent="true"
         android:title="@string/title_top_corner_radius" />
+        <org.pocketworkstation.pckeyboard.KeyboardPreviewPreference
+        android:key="pref_keyboard_preview" />
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:defaultValue="@string/default_hint_mode"
         android:entries="@array/hint_modes"
@@ -50,5 +62,15 @@
         android:key="pref_hint_mode"
         android:persistent="true"
         android:title="@string/title_hint_mode" />
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="0"
+        hk:minValue="-3"
+        hk:maxValue="8"
+        hk:step="1"
+        hk:displayFormat="%.0f dp"
+        android:key="pref_hint_raise"
+        android:persistent="true"
+        android:title="@string/title_hint_raise"
+        android:summary="@string/summary_hint_raise" />
 
 </PreferenceScreen>

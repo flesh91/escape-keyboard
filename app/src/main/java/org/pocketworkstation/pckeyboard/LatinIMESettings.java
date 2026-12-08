@@ -109,6 +109,14 @@ public class LatinIMESettings extends SettingsActivity
         }
 
         @Override
+        @SuppressWarnings("deprecation")
+        public void onRequestPermissionsResult(int requestCode, @androidx.annotation.NonNull String[] permissions,
+                                               @androidx.annotation.NonNull int[] results) {
+            // allowed only now: the notification asked for a moment ago can show
+            if (requestCode == 1) KeyboardNotification.update(requireContext());
+        }
+
+        @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             super.onCreatePreferences(savedInstanceState, rootKey);
             mQuickFixes = findPreference(QUICK_FIXES_KEY);
@@ -130,6 +138,19 @@ public class LatinIMESettings extends SettingsActivity
                     .getBoolean(LatinIME.PREF_INCOGNITO_ALWAYS,
                             getResources().getBoolean(R.bool.default_incognito_always))) {
                 clipboardHistory.setSummaryOn(R.string.summary_clipboard_history_incognito);
+            }
+            // Android 13+ shows the keyboard notification only with the user's permission
+            Preference notification = findPreference(KeyboardNotification.PREF);
+            if (notification != null && android.os.Build.VERSION.SDK_INT >= 33) {
+                notification.setOnPreferenceChangeListener((pref, on) -> {
+                    if (Boolean.TRUE.equals(on) && requireContext().checkSelfPermission(
+                            android.Manifest.permission.POST_NOTIFICATIONS)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[] {
+                                android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                    }
+                    return true;
+                });
             }
             Preference licenses = findPreference("licenses");
             if (licenses != null) {

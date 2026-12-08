@@ -1183,7 +1183,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         float radius;
         if (bg.getCurrent() instanceof InsetDrawable) {
             // tile themes: fill exactly the visible tile
-            mActiveRect.set(mPadding.left, mPadding.top, key.width - mPadding.right, key.height - mPadding.bottom);
+            mActiveRect.set(mPadding.left - gapX(), mPadding.top - gapY(),
+                    key.width - mPadding.right + gapX(), key.height - mPadding.bottom + gapY());
             radius = mKeyActiveRadius >= 0 ? mKeyActiveRadius : 6 * d;
         } else {
             mActiveRect.set(2 * d, 2 * d, key.width - 2 * d, key.height - 2 * d);
@@ -1240,9 +1241,25 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         if (Build.VERSION.SDK_INT < 31) return;
         WindowInsets insets = getRootWindowInsets();
         if (insets == null) return;
-        getLocationInWindow(mWindowLocation);
+        if (mPictureAtBottom) {
+            // a picture of the keyboard (settings): placed as the keyboard is, along the bottom
+            mWindowLocation[0] = 0;
+            mWindowLocation[1] = getRootView().getHeight() - getHeight();
+        } else {
+            getLocationInWindow(mWindowLocation);
+        }
         setCorner(mCornerBL, insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT));
         setCorner(mCornerBR, insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT));
+    }
+
+    private boolean mPictureAtBottom;
+
+    /**
+     * Drawn as a picture of the keyboard somewhere on the screen (the settings preview): the
+     * corner keys are rounded as they are with the keyboard along the screen bottom.
+     */
+    void setPictureAtBottom(boolean picture) {
+        mPictureAtBottom = picture;
     }
 
     private void setCorner(float[] out, RoundedCorner corner) {
@@ -1267,15 +1284,26 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         }
         // Keys drawn with a gap (inset tiles) keep the same gap along the curve
         boolean tile = bg.getCurrent() instanceof InsetDrawable;
-        float gap = tile ? Math.min(mPadding.left, mPadding.bottom) : 0;
-        float topGap = tile ? Math.min(mPadding.left, mPadding.top) : 0;
-        int save = canvas.saveLayer(0, 0, w, h, null);
+        float gap = tile ? Math.min(mPadding.left - gapX(), mPadding.bottom - gapY()) : 0;
+        float topGap = tile ? Math.min(mPadding.left - gapX(), mPadding.top - gapY()) : 0;
+        // the layer takes in all of the tile, which reaches past the key with smaller gaps
+        int gx = tile ? gapX() : 0, gy = tile ? gapY() : 0;
+        int save = canvas.saveLayer(-gx, -gy, w + gx, h + gy, null);
         bg.draw(canvas);
         if (bl) cutCorner(canvas, mCornerBL, true, false, gap, left, top);
         if (br) cutCorner(canvas, mCornerBR, false, false, gap, left, top);
         if (tl) cutCorner(canvas, mCornerTL, true, true, topGap, left, top);
         if (tr) cutCorner(canvas, mCornerTR, false, true, topGap, left, top);
         canvas.restoreToCount(save);
+    }
+
+    /** How far a tile key reaches into the theme's gap, by the gap setting (0 at 100%). */
+    private int gapX() {
+        return Math.round(mPadding.left * (1 - Math.max(0, Math.min(100, LatinIME.sKeyboardSettings.keyGap)) / 100f));
+    }
+
+    private int gapY() {
+        return Math.round(mPadding.top * (1 - Math.max(0, Math.min(100, LatinIME.sKeyboardSettings.keyGap)) / 100f));
     }
 
     /** The key's keycap: its own for Esc, Enter or space when the theme has one. */
@@ -1487,6 +1515,11 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
             if (mBackgroundAlpha != 255) {
                 keyBackground.setAlpha(mBackgroundAlpha);
             }
+            if (yscale == 1.0f && keyBackground.getCurrent() instanceof InsetDrawable
+                    && (gapX() > 0 || gapY() > 0)) {
+                // narrower gaps (setting): the tile reaches into the theme's own gap
+                keyBackground.setBounds(-gapX(), -gapY(), key.width + gapX(), key.height + gapY());
+            }
             if (yscale == 1.0f) {
                 drawKeyBackground(canvas, keyBackground,
                         key.x + kbdPaddingLeft, key.y + kbdPaddingTop, key.width, key.height);
@@ -1530,8 +1563,11 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                 final int hintX = key.width - mHintEdge;
                 if (!hint.equals("") || !altHint.equals("")) {
                     paintHint.setTextSize(hintTextSize);
+                    // raised by the "hint height" setting (0: where it always was)
                     final int hintBaseline = mHintTop
-                            + getLabelHeight(paintHint, hintTextSize) * 16/10;
+                            + getLabelHeight(paintHint, hintTextSize) * 16/10
+                            - Math.round(LatinIME.sKeyboardSettings.hintRaise
+                                    * getResources().getDisplayMetrics().density);
                     if (!hint.equals("")) {
                         drawHint(canvas, hint, hintX, hintBaseline, paintHint, hintTextSize, Align.RIGHT);
                     }
@@ -1959,7 +1995,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         }
         Keyboard kbd = cache.get(popupKey);
         if (kbd == null) {
-            kbd = popupKey.getPopupKeyboard(getContext(), getPaddingLeft() + getPaddingRight());
+            kbd = popupKey.getPopupKeyboard(getContext(), getPaddingLeft() + getPaddingRight()
+                    + popupFrameWidth());
             if (kbd != null) cache.put(popupKey, kbd);
         }
         //Log.i(TAG, "getLongPressKeyboard returns " + kbd + " for " + popupKey);
@@ -2001,14 +2038,16 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
         if (mPopupLayout == 0) return false; // No popups wanted
 
-        Keyboard kbd = getLongPressKeyboard(popupKey);
-        //Log.i(TAG, "onLongPress, kbd=" + kbd);
-        if (kbd == null) return false;
-
+        // The panel first: its frame takes room beside the keys, so fewer fit in a row
         if (mMiniKeyboardContainer == null) {
             inflateMiniKeyboardContainer();
         }
         if (mMiniKeyboard == null) return false;
+
+        Keyboard kbd = getLongPressKeyboard(popupKey);
+        //Log.i(TAG, "onLongPress, kbd=" + kbd);
+        if (kbd == null) return false;
+
         mMiniKeyboard.setKeyboard(kbd);
         mMiniKeyboardContainer.measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(getHeight(), MeasureSpec.AT_MOST));
@@ -2042,6 +2081,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         popupY += getPaddingTop();
         popupY -= mMiniKeyboardContainer.getMeasuredHeight();
         popupY += mMiniKeyboardContainer.getPaddingBottom();
+        // a little higher, so the finger on the key doesn't hide the panel's lower edge
+        popupY -= Math.round(10 * getResources().getDisplayMetrics().density);
         final int x = popupX;
         // Right above the pressed key; the key preview's height used to lift one-row popups
         // far above the finger
@@ -2106,6 +2147,15 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         // isNumberAtEdgeOfPopupChars(key) ||
         return isNonMicLatinF1Key(key)
                 || LatinKeyboard.hasPuncOrSmileysPopup(key);
+    }
+
+    /** The long-press panel's frame on both sides of its keys, which must fit on the screen too. */
+    private int popupFrameWidth() {
+        // the key preview asks before any panel was shown
+        if (mMiniKeyboardContainer == null && mPopupLayout != 0) inflateMiniKeyboardContainer();
+        if (mMiniKeyboardContainer == null || mMiniKeyboard == null) return 0;
+        return mMiniKeyboardContainer.getPaddingLeft() + mMiniKeyboardContainer.getPaddingRight()
+                + mMiniKeyboard.getPaddingLeft() + mMiniKeyboard.getPaddingRight();
     }
 
     private boolean shouldAlignLeftmost(Key key) {

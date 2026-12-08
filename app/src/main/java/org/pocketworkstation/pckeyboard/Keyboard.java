@@ -686,6 +686,8 @@ public class Keyboard {
 
         private static boolean is7BitAscii(char c) {
             if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) return false;
+            // the quotes and the number sign on the Cyrillic letters count as punctuation too
+            if (c == '«' || c == '»' || c == '№') return true;
             return c >= 32 && c < 127;
         }
         
@@ -895,7 +897,22 @@ public class Keyboard {
         row.defaultWidth = mDefaultWidth;
         row.defaultHorizontalGap = mDefaultHorizontalGap;
         row.verticalGap = mDefaultVerticalGap;
-        final int maxColumns = columns == -1 ? Integer.MAX_VALUE : columns;
+        int maxColumns = columns == -1 ? Integer.MAX_VALUE : columns;
+        final int count = characters.length();
+        final int room = mDisplayWidth - horizontalPadding;
+        final float cell = mDefaultWidth + mDefaultHorizontalGap;
+        if (columns == -1 && count > 0 && cell > 0 && count * cell > room) {
+            if (room / count >= cell * 0.75f) {
+                // a little short of room: narrower cells, all in one row (whole pixels, as
+                // the keys are placed, so the last one stays on the screen)
+                mDefaultWidth = (float) Math.floor(room / count - Math.ceil(mDefaultHorizontalGap));
+                row.defaultWidth = mDefaultWidth;
+            } else {
+                // rows of the same length, rather than one character left over below
+                int rows = (int) Math.ceil(count * cell / room);
+                maxColumns = (count + rows - 1) / rows;
+            }
+        }
         mLayoutRows = 1;
         int start = reversed ? characters.length()-1 : 0;
         int end = reversed ? -1 : characters.length();

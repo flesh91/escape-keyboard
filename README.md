@@ -33,6 +33,8 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
 - Optionally remembers the input language for each app.
 - One extra key can be emoji, the clipboard, a globe (next language) or voice input: Tab left
   of the space bar in Compact, the gear in the other layouts (Settings stay on a long press).
+  A long press on that key, or on Tab left of the space bar, offers all the others and
+  Android's keyboard picker.
 
 **Terminal**
 - A custom key row above the keyboard with macros (off by default).
@@ -84,11 +86,14 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   Auto (follows the system), light or dark.
 - Optionally, the keys take the colours of [omalauncher](https://github.com/SimonSchubert/omalauncher)'s
   Omarchy theme (its live wallpaper "Omarchy"), changing with it.
+- Theme and look: the gaps between tile keys (Google, Cupertino and the like) and the height
+  of the small symbols on the keys, with a preview of the keyboard right under the sliders.
 
 <img src="docs/screenshots/theme-picker.png" alt="Theme picker" width="360">
 
 **Settings**
 - Material 3 settings with full Ukrainian and Russian translations.
+- An optional notification (off by default) that brings the keyboard up in the open app.
 
 ## Installing
 
@@ -110,7 +115,7 @@ Settings → Terminal and PC keys → Custom key row. Keys are separated by spac
 | Combinations | `Ctrl+C Alt+F Ctrl+Left` |
 | Any single character | `\| ~ / -` |
 | Text in quotes, typed as is | `"sudo "` `"\| grep "` `"\n"` for a new line |
-| Editing | `Copy Cut Paste SelectAll SelectWord Undo Redo`, `DelWord` deletes the word before the cursor (like Ctrl+Backspace) |
+| Editing | `Copy Cut Paste PastePlain SelectAll SelectWord Undo Redo` (`PastePlain` pastes the text alone, without links or formatting), `DelWord` deletes the word before the cursor (like Ctrl+Backspace) |
 | Panels | `Clipboard Emoji Voice`, `OneHand` turns one-handed mode on and off |
 | Date and time | `Date Time DateTime`; a format after a colon: `Date:dd.MM.yyyy` `Time:HH:mm:ss` `DateTime:"d MMM HH:mm"` |
 | Media | `Play Next Prev VolUp VolDown Mute` |

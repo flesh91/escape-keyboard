@@ -22,7 +22,7 @@ import androidx.annotation.NonNull;
  */
 public class SeekBarPreferenceString extends SeekBarPreference {
 
-    private static Pattern FLOAT_RE = Pattern.compile("(\\d+\\.?\\d*).*");
+    private static Pattern FLOAT_RE = Pattern.compile("(-?\\d+\\.?\\d*).*");
 
     public SeekBarPreferenceString(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -48,6 +48,11 @@ public class SeekBarPreferenceString extends SeekBarPreference {
         } else {
             setVal(defaultValue == null ? 0.0f : (Float) defaultValue);
         }
+    }
+
+    @Override
+    protected String liveValue() {
+        return getValString();
     }
 
     @Override
