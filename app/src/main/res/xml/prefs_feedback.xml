@@ -17,6 +17,14 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:hk="http://schemas.android.com/apk/res-auto">
 
+    <SwitchPreferenceCompat
+        android:key="popup_on"
+        android:title="@string/popup_on_keypress"
+        android:summary="@string/summary_popup_on"
+        android:persistent="true"
+        android:defaultValue="@bool/default_popup_preview"
+        />
+
     <PreferenceCategory
         android:title="@string/cat_vibration">
         <SwitchPreferenceCompat
@@ -29,10 +37,12 @@
         hk:minValue="5"
         hk:maxValue="200"
         hk:logScale="true"
-        hk:displayFormat="%.0f ms"
+        hk:displayFormat="@string/format_ms"
         android:key="vibrate_len"
         android:title="@string/title_vibrate_len"
         android:persistent="true"
+        
+        android:dependency="vibrate_on"
         />
         <SwitchPreferenceCompat
         android:key="vibrate_in_dnd"
@@ -58,6 +68,8 @@
         android:entries="@array/click_method_entries"
         android:defaultValue="@string/default_click_method"
         android:persistent="true"
+        
+        android:dependency="sound_on"
         />
         <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
         android:defaultValue="@string/default_click_volume"
@@ -67,16 +79,8 @@
         android:key="pref_click_volume"
         android:title="@string/title_click_volume"
         android:persistent="true"
-        />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/cat_on_press">
-        <SwitchPreferenceCompat
-        android:key="popup_on"
-        android:title="@string/popup_on_keypress"
-        android:persistent="true"
-        android:defaultValue="@bool/default_popup_preview"
+        
+        android:dependency="sound_on"
         />
     </PreferenceCategory>
 

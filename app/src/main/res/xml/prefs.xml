@@ -24,7 +24,6 @@
         android:icon="@drawable/ic_language">
         <intent android:action="org.pocketworkstation.pckeyboard.INPUT_LANGUAGE_SELECTION" />
     </Preference>
-
     <Preference
         android:title="@string/screen_layout"
         android:summary="@string/screen_layout_summary"
@@ -32,7 +31,6 @@
         android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
         <extra android:name="xml" android:value="prefs_layout" />
     </Preference>
-
     <Preference
         android:title="@string/screen_appearance"
         android:summary="@string/screen_appearance_summary"
@@ -40,47 +38,6 @@
         android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
         <extra android:name="xml" android:value="prefs_appearance" />
     </Preference>
-
-    <Preference
-        android:title="@string/screen_typing"
-        android:summary="@string/screen_typing_summary"
-        android:icon="@drawable/ic_text_fields"
-        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
-        <extra android:name="xml" android:value="prefs_typing" />
-    </Preference>
-
-    <Preference
-        android:title="@string/screen_correction"
-        android:summary="@string/screen_correction_summary"
-        android:icon="@drawable/ic_spellcheck"
-        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
-        <extra android:name="xml" android:value="prefs_correction" />
-    </Preference>
-
-    <Preference
-        android:title="@string/screen_clipboard"
-        android:summary="@string/screen_clipboard_summary"
-        android:icon="@drawable/ic_clipboard"
-        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
-        <extra android:name="xml" android:value="prefs_clipboard" />
-    </Preference>
-
-    <Preference
-        android:title="@string/pref_screen_feedback_title"
-        android:summary="@string/pref_screen_feedback_title_summary"
-        android:icon="@drawable/ic_vibration"
-        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
-        <extra android:name="xml" android:value="prefs_feedback" />
-    </Preference>
-
-    <Preference
-        android:title="@string/pref_screen_actions_title"
-        android:summary="@string/pref_screen_actions_title_summary"
-        android:icon="@drawable/ic_gesture"
-        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
-        <extra android:name="xml" android:value="prefs_actions" />
-    </Preference>
-
     <Preference
         android:title="@string/screen_terminal"
         android:summary="@string/screen_terminal_summary"
@@ -88,7 +45,48 @@
         android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
         <extra android:name="xml" android:value="prefs_terminal" />
     </Preference>
-
+    <Preference
+        android:title="@string/screen_typing"
+        android:summary="@string/screen_typing_summary"
+        android:icon="@drawable/ic_text_fields"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_typing" />
+    </Preference>
+    <Preference
+        android:title="@string/pref_screen_actions_title"
+        android:summary="@string/pref_screen_actions_title_summary"
+        android:icon="@drawable/ic_gesture"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_actions" />
+    </Preference>
+    <Preference
+        android:title="@string/screen_correction"
+        android:summary="@string/screen_correction_summary"
+        android:icon="@drawable/ic_spellcheck"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_correction" />
+    </Preference>
+    <Preference
+        android:title="@string/screen_privacy"
+        android:summary="@string/screen_privacy_summary"
+        android:icon="@drawable/ic_privacy"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_privacy" />
+    </Preference>
+    <Preference
+        android:title="@string/screen_clipboard"
+        android:summary="@string/screen_clipboard_summary"
+        android:icon="@drawable/ic_clipboard"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_clipboard" />
+    </Preference>
+    <Preference
+        android:title="@string/pref_screen_feedback_title"
+        android:summary="@string/pref_screen_feedback_title_summary"
+        android:icon="@drawable/ic_vibration"
+        android:fragment="org.pocketworkstation.pckeyboard.LatinIMESettings$MainPrefs">
+        <extra android:name="xml" android:value="prefs_feedback" />
+    </Preference>
     <Preference
         android:title="@string/screen_advanced"
         android:summary="@string/screen_advanced_summary"

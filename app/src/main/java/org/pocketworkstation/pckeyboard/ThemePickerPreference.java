@@ -50,8 +50,11 @@ public class ThemePickerPreference extends Preference
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-        if (KeyboardSwitcher.PREF_KEYBOARD_LAYOUT.equals(key)
-                || KeyboardSwitcher.PREF_THEME_VARIANT.equals(key)) {
+        // the variant of each theme is its own key (pref_theme_variant_<id>)
+        if (key != null && (KeyboardSwitcher.PREF_KEYBOARD_LAYOUT.equals(key)
+                || key.startsWith(KeyboardSwitcher.PREF_THEME_VARIANT)
+                || ThemePickerActivity.PREF_GOOGLE_YOU.equals(key)
+                || OmarchyPalette.PREF_ENABLED.equals(key))) {
             setSummary(ThemePickerActivity.summary(getContext()));
         }
     }

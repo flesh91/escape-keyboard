@@ -8,9 +8,10 @@ android {
         applicationId 'app.escapekeyboard'
         minSdk 21
         targetSdk 37
-        // The build number is the version code and the last part of the version name
-        versionCode 198
-        versionName "1.0.${versionCode}"
+        // The build number is the version code; 1.1.0 was build 199, and the last part of
+        // the version name counts the builds since then
+        versionCode 199
+        versionName "1.1.${versionCode - 199}"
         externalNativeBuild {
             cmake {
                 cppFlags ""

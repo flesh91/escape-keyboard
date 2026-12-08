@@ -18,7 +18,25 @@
     xmlns:hk="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        android:title="@string/title_swipe_gestures">
+        android:title="@string/cat_gesture_typing">
+        <SwitchPreferenceCompat
+        android:key="pref_gesture_typing"
+        android:title="@string/title_gesture_typing"
+        android:summary="@string/summary_gesture_typing"
+        android:persistent="true"
+        android:defaultValue="@bool/default_gesture_typing"
+        />
+        <SwitchPreferenceCompat
+        android:key="pref_gesture_trail"
+        android:dependency="pref_gesture_typing"
+        android:title="@string/title_gesture_trail"
+        android:persistent="true"
+        android:defaultValue="@bool/default_gesture_trail"
+        />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_space_backspace">
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:defaultValue="language"
         android:entries="@array/space_swipe_entries"
@@ -33,6 +51,11 @@
         android:key="pref_delete_swipe"
         android:persistent="true"
         android:title="@string/title_delete_swipe" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/title_swipe_gestures"
+        android:summary="@string/summary_swipe_gestures">
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:defaultValue="@string/default_swipe_up"
         android:entries="@array/swipe_action_entries"
@@ -64,7 +87,8 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/title_hardware_key_actions">
+        android:title="@string/title_hardware_key_actions"
+        android:summary="@string/summary_volume_keys">
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:defaultValue="@string/default_vol_up"
         android:entries="@array/swipe_action_entries"

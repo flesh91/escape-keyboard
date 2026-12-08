@@ -50,7 +50,8 @@
         hk:displayFormat="%.0f dp"
         android:key="pref_top_corner_radius"
         android:persistent="true"
-        android:title="@string/title_top_corner_radius" />
+        android:title="@string/title_top_corner_radius"
+        android:summary="@string/summary_top_corner_radius" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -59,7 +60,7 @@
         android:defaultValue="1.0"
         hk:minValue="0.5"
         hk:maxValue="2.0"
-        hk:logScale="true"
+        hk:step="0.05"
         hk:asPercent="true"
         android:key="pref_label_scale_v2"
         android:persistent="true"

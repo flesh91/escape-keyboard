@@ -37,7 +37,31 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/cat_modifiers">
+        android:title="@string/cat_connectbot">
+        <SwitchPreferenceCompat
+        android:key="connectbot_tab_hack"
+        android:title="@string/title_connectbot_tab_hack"
+        android:persistent="true"
+        android:defaultValue="true"
+        android:summaryOn="@string/summary_connectbot_tab_hack_true"
+        android:summaryOff="@string/summary_connectbot_tab_hack_false"
+        />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_shortcuts">
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
+        android:key="pref_ctrl_a_override"
+        android:title="@string/title_ctrl_a_override"
+        android:persistent="true"
+        android:entries="@array/ctrl_a_override_entries"
+        android:entryValues="@array/ctrl_a_override_values"
+        android:defaultValue="@string/default_ctrl_a_override"
+        />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_vnc">
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:key="pref_chording_ctrl_key"
         android:title="@string/title_chording_ctrl_key"
@@ -61,26 +85,6 @@
         android:entries="@array/chording_meta_key_entries"
         android:entryValues="@array/chording_meta_key_values"
         android:defaultValue="@string/default_chording_meta_key"
-        />
-        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
-        android:key="pref_ctrl_a_override"
-        android:title="@string/title_ctrl_a_override"
-        android:persistent="true"
-        android:entries="@array/ctrl_a_override_entries"
-        android:entryValues="@array/ctrl_a_override_values"
-        android:defaultValue="@string/default_ctrl_a_override"
-        />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/cat_apps">
-        <SwitchPreferenceCompat
-        android:key="connectbot_tab_hack"
-        android:title="@string/title_connectbot_tab_hack"
-        android:persistent="true"
-        android:defaultValue="true"
-        android:summaryOn="@string/summary_connectbot_tab_hack_true"
-        android:summaryOff="@string/summary_connectbot_tab_hack_false"
         />
     </PreferenceCategory>
 

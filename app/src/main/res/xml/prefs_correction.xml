@@ -18,7 +18,8 @@
     xmlns:hk="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        android:key="prediction_settings">
+        android:key="prediction_settings"
+        android:title="@string/cat_autocorrect">
         <SwitchPreferenceCompat
         android:key="auto_complete"
         android:title="@string/auto_complete"
@@ -56,6 +57,10 @@
         android:persistent="true"
         android:defaultValue="@bool/default_double_space_period"
         />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_suggestion_strip">
         <SwitchPreferenceCompat
         android:key="show_suggestions"
         android:title="@string/show_suggestions"
@@ -71,16 +76,6 @@
         android:persistent="true"
         android:defaultValue="@bool/default_space_after_suggestion"
         />
-        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
-        android:defaultValue="1.0"
-        hk:minValue="0.5"
-        hk:maxValue="8.0"
-        hk:logScale="true"
-        hk:asPercent="true"
-        android:key="pref_candidate_scale"
-        android:dependency="show_suggestions"
-        android:persistent="true"
-        android:title="@string/title_candidate_scale" />
         <SwitchPreferenceCompat
         android:key="recorrection_enabled"
         android:dependency="show_suggestions"
@@ -104,40 +99,16 @@
         android:title="@string/title_suggested_punctuation"
         android:defaultValue="@string/suggested_punctuations"
         />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="privacy_settings"
-        android:title="@string/cat_privacy">
-        <SwitchPreferenceCompat
-        android:key="incognito_always"
-        android:title="@string/title_incognito_always"
-        android:summary="@string/summary_incognito_always"
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="1.0"
+        hk:minValue="0.7"
+        hk:maxValue="2.0"
+        hk:step="0.05"
+        hk:asPercent="true"
+        android:key="pref_candidate_scale"
+        android:dependency="show_suggestions"
         android:persistent="true"
-        android:defaultValue="@bool/default_incognito_always"
-        android:disableDependentsState="true"
-        />
-        <SwitchPreferenceCompat
-        android:key="incognito_private_fields"
-        android:title="@string/title_incognito_private_fields"
-        android:summary="@string/summary_incognito_private_fields"
-        android:persistent="true"
-        android:defaultValue="@bool/default_incognito_private_fields"
-        />
-        <SwitchPreferenceCompat
-        android:key="learn_new_words"
-        android:dependency="incognito_always"
-        android:title="@string/title_learn_new_words"
-        android:summary="@string/summary_learn_new_words"
-        android:persistent="true"
-        android:defaultValue="@bool/default_learn_new_words"
-        />
-        <Preference
-        android:key="clear_learned_words"
-        android:title="@string/title_clear_learned_words"
-        android:summary="@string/summary_clear_learned_words"
-        android:persistent="false"
-        />
+        android:title="@string/title_candidate_scale" />
     </PreferenceCategory>
 
 </PreferenceScreen>

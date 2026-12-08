@@ -37,8 +37,8 @@
     <string name="title_debugging">Отладка</string>
     <string name="title_input_connection_details">Где печатаем:</string>
     <string name="title_version">Версия</string>
-    <string name="title_swipe_gestures">Жесты</string>
-    <string name="title_hardware_key_actions">Кнопки</string>
+    <string name="title_swipe_gestures">Быстрые свайпы по клавиатуре</string>
+    <string name="title_hardware_key_actions">Кнопки громкости</string>
 
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Виброотклик клавиш</string>
@@ -47,7 +47,7 @@
     <string name="sound_on_keypress">Звук клавиш</string>
 
     <!-- Option to pop up the character with a larger font above soft keyboard -->
-    <string name="popup_on_keypress">Увеличение нажатых</string>
+    <string name="popup_on_keypress">Увеличивать нажатую клавишу</string>
 
     <!-- Option to enable using nearby keys when correcting/predicting -->
     <string name="hit_correction">Исправлять опечатки</string>
@@ -104,7 +104,7 @@
     <!-- Option to enable auto completion -->
     <string name="auto_complete">Автоисправление</string>
     <!-- Description for auto completion -->
-    <string name="auto_complete_summary">Пробел и знаки препинания заменяют слово с ошибкой на лучшую подсказку</string>
+    <string name="auto_complete_summary">Пробел и знаки препинания заменяют слово с ошибкой на лучший вариант</string>
 
     <!-- Option to show/hide the settings key -->
     <string name="prefs_settings_key">Кнопка настроек</string>
@@ -233,20 +233,20 @@
     <string name="ok">ОК</string>
 
     <!-- Preferences item for enabling speech input -->
-    <string name="voice_input">Голосовой ввод</string>
+    <string name="voice_input">Клавиша микрофона</string>
 
     <!-- Array of Voice Input modes -->
     <string-array name="voice_input_modes">
-        <item>На основной клавиатуре</item>
+        <item>Вместо запятой или шестерёнки</item>
         <item>На клавиатуре символов</item>
-        <item>Выключен</item>
+        <item>Не добавлять</item>
     </string-array>
 
     <!-- Array of Voice Input modes summary -->
     <string-array name="voice_input_modes_summary">
-        <item>Микрофон на основной клавиатуре</item>
+        <item>Микрофон вместо запятой или шестерёнки</item>
         <item>Микрофон на клавиатуре символов</item>
-        <item>Отключен</item>
+        <item>Клавиша микрофона не добавлена</item>
     </string-array>
 
     <!-- Press the "enter" key after the user speaks. Option on settings.-->
@@ -302,7 +302,7 @@
     <string name="prefs_enable_recorrection_summary">Нажмите на введеные слова для исправления</string>
 
     <string name="pref_screen_feedback_title">Звук и вибрация</string>
-    <string name="pref_screen_feedback_title_summary">Звук нажатия, вибрация, всплывающая подсказка</string>
+    <string name="pref_screen_feedback_title_summary">Звук нажатия, вибрация, увеличенная клавиша</string>
 
     <string name="pref_screen_view_title">Тема и шрифт</string>
     <string name="pref_screen_view_title_summary">Настройка темы оформления, подсказок на клавишах, шрифтов</string>
@@ -311,10 +311,7 @@
     <string name="keyboard_layout">Тема клавиатуры</string>
     <string name="layout_basic" translatable="false">Простая</string>
     <string name="layout_high_contrast" translatable="false">Простая (Высокий контраст)</string>
-    <string name="layout_stone_bold"  translatable="false">Кость (жирный)</string>
     <string name="layout_stone_normal"  translatable="false">Кость (нормальный)</string>
-    <string name="layout_gingerbread"  translatable="false">Имбирный пряник</string>
-    <string name="layout_ics"  translatable="false">Сэндвич с мороженым (светлые подсказки)</string>
     <string name="layout_material_dark" translatable="false">Материал (тёмная)</string>
     <string name="layout_material_light" translatable="false">Материал (светлая)</string>
 
@@ -324,51 +321,51 @@
     <string name="title_keyboard_mode_portrait">Портрет</string>
     <string name="title_keyboard_mode_landscape">Ландшафт</string>
     <string-array name="keyboard_mode_entries">
-        <item>4 ряда (Имбирный пряник)</item>
-        <item>5 рядов (Компактная)</item>
-        <item>5 рядов (Полная)</item>
+        <item>4 ряда, как на телефоне (без Esc, Ctrl и стрелок)</item>
+        <item>5 рядов, компактная (Esc, Ctrl, Alt, стрелки)</item>
+        <item>5 рядов, полная, как на ПК (F1–F12)</item>
     </string-array>
 
-    <string name="title_ctrl_a_override">Настройки Ctrl-A</string>
-    <string name="toast_ctrl_a_override_info">Ctrl-A отключен! Используйте Ctrl-Alt-A или включите Ctrl-A в настройках.</string>
+    <string name="title_ctrl_a_override">Защита от случайного Ctrl+A</string>
+    <string name="toast_ctrl_a_override_info">Ctrl+A отключён. Нажмите Ctrl+Alt+A или измените это в «Терминал и клавиши ПК»</string>
 
     <string-array name="ctrl_a_override_entries">
-        <item>Отключить Ctrl-A, использовать Ctrl-Alt-A</item>
-        <item>Отключить Ctrl-A полностью</item>
-        <item>Использовать Ctrl-A</item>
+        <item>Выключено, Ctrl+A работает обычно</item>
+        <item>Ctrl+A только через Ctrl+Alt+A</item>
+        <item>Игнорировать Ctrl+A</item>
     </string-array>
 
-    <string name="title_chording_ctrl_key">Код клавиши Ctrl</string>
+    <string name="title_chording_ctrl_key">Нажатие Ctrl</string>
 
     <string-array name="chording_ctrl_key_entries">
-        <item>Нет (игнорируется, если не менять другие клавиши)</item>
-        <item>Левый Ctrl</item>
-        <item>Правый Ctrl</item>
+        <item>Вместе со следующей клавишей (обычно)</item>
+        <item>Сразу, как левый Ctrl</item>
+        <item>Сразу, как правый Ctrl</item>
     </string-array>
 
-    <string name="title_chording_alt_key">Код клавиши Alt</string>
+    <string name="title_chording_alt_key">Нажатие Alt</string>
 
     <string-array name="chording_alt_key_entries">
-        <item>Нет (игнорируется, если не менять другие клавиши)</item>
-        <item>Левый Alt</item>
-        <item>Правый Alt</item>
+        <item>Вместе со следующей клавишей (обычно)</item>
+        <item>Сразу, как левый Alt</item>
+        <item>Сразу, как правый Alt</item>
     </string-array>
 
-    <string name="title_chording_meta_key">Код клавиши Meta</string>
+    <string name="title_chording_meta_key">Нажатие Meta (❖)</string>
 
     <string-array name="chording_meta_key_entries">
-        <item>Нет (игнорируется, если не менять другие клавиши)</item>
-        <item>Левая Meta</item>
-        <item>Правая Meta</item>
+        <item>Вместе со следующей клавишей (обычно)</item>
+        <item>Сразу, как левая Meta</item>
+        <item>Сразу, как правая Meta</item>
     </string-array>
 
-    <string name="title_suggestions_in_landscape">Подсказки в ландшафтном режиме</string>
-    <string name="summary_suggestions_in_landscape_true">Как в портретном режиме</string>
-    <string name="summary_suggestions_in_landscape_false">Подсказки спрятаны</string>
+    <string name="title_suggestions_in_landscape">Строка вариантов горизонтально</string>
+    <string name="summary_suggestions_in_landscape_true">Показывается, как и вертикально</string>
+    <string name="summary_suggestions_in_landscape_false">Скрыта, чтобы освободить место</string>
 
-    <string name="title_fullscreen_override">Откл. полноэкранный ввод</string>
-    <string name="summary_fullscreen_override_true">Отключен, используется стандартный вид</string>
-    <string name="summary_fullscreen_override_false">Включен для маленьких экранов</string>
+    <string name="title_fullscreen_override">Не разворачивать поле ввода на весь экран</string>
+    <string name="summary_fullscreen_override_true">Приложение видно над клавиатурой</string>
+    <string name="summary_fullscreen_override_false">Горизонтально на маленьких экранах поле ввода занимает весь экран</string>
 
     <string name="title_force_keyboard_on">Всегда показывать клавиатуру</string>
     <string name="summary_force_keyboard_on_true">Клавиатура всегда на экране</string>
@@ -379,26 +376,26 @@
 
     <string name="title_application_category">Настройки совместимости</string>
 
-    <string name="title_connectbot_tab_hack">Tab для ConnectBot</string>
-    <string name="summary_connectbot_tab_hack_true">Режим совместимости включен</string>
-    <string name="summary_connectbot_tab_hack_false">Обычный режим</string>
+    <string name="title_connectbot_tab_hack">Совместимость с ConnectBot</string>
+    <string name="summary_connectbot_tab_hack_true">Tab и F1–F10 отправляются так, как их понимает ConnectBot</string>
+    <string name="summary_connectbot_tab_hack_false">Tab и F1–F10 как обычные клавиши (в ConnectBot могут не работать)</string>
 
-    <string name="title_caps_lock">Двойное нажатие Shift</string>
-    <string name="summary_caps_lock_true">Режим CapsLock (a1 ⇒ A1)</string>
-    <string name="summary_caps_lock_false">Режим ShiftLock (a1 ⇒ A!)</string>
+    <string name="title_caps_lock">Двойной Shift включает Caps Lock</string>
+    <string name="summary_caps_lock_true">Caps Lock: заглавные только буквы (q1 ⇒ Q1)</string>
+    <string name="summary_caps_lock_false">Shift Lock: Shift для всех клавиш (q1 ⇒ Q!)</string>
 
-    <string name="title_shift_lock_modifiers">ShiftLock на все клавиши</string>
-    <string name="summary_shift_lock_modifiers_true">Да, включая стрелки</string>
-    <string name="summary_shift_lock_modifiers_false">Нет, только обычные клавиши</string>
+    <string name="title_shift_lock_modifiers">Shift Lock действует на стрелки и спецклавиши</string>
+    <string name="summary_shift_lock_modifiers_true">Стрелки, Tab, Home/End с Shift: стрелки выделяют текст</string>
+    <string name="summary_shift_lock_modifiers_false">Только буквы, цифры и символы</string>
     <string name="title_shift_changes_case">Shift меняет регистр выделенного текста</string>
     <string name="summary_shift_changes_case_true">Нажатие Shift делает выделенный текст ПРОПИСНЫМИ буквами, затем строчными, затем Каждое Слово С Заглавной</string>
     <string name="summary_shift_changes_case_false">Shift работает как обычно, когда текст выделен</string>
 
-    <string name="title_hint_mode">Подсказки на клавишах</string>
+    <string name="title_hint_mode">Дополнительные символы на клавишах</string>
     <string-array name="hint_modes">
-        <item>Скрыты</item>
-        <item>Подсказывать пунктуацию</item>
-        <item>Подсказывать всё</item>
+        <item>Не показывать</item>
+        <item>Только знаки препинания</item>
+        <item>Все</item>
     </string-array>
 
     <string name="title_touch_pos">Отображать касания</string>
@@ -406,74 +403,74 @@
     <string name="summary_touch_pos_false">Выключено</string>
 
     <string name="title_momentary_symbols">Скольжение с ?123</string>
-    <string name="summary_momentary_symbols_true">\?123 переключает сразу при нажатии: проведите к символу и отпустите — символ введётся, и вернутся буквы</string>
+    <string name="summary_momentary_symbols_true">\?123 переключает сразу при нажатии: проведите к символу и отпустите, чтобы ввести его и вернуться к буквам</string>
     <string name="summary_momentary_symbols_false">\?123 переключает, когда отпускаете палец</string>
     <string name="title_gesture_typing">Набор жестами</string>
-    <string name="summary_gesture_typing">Ведите пальцем по буквам, чтобы набрать слово (украинский, русский, английский). Действие свайпа, начатого с буквы, сработает только от быстрого прямого движения</string>
+    <string name="summary_gesture_typing">Ведите пальцем по буквам, чтобы набрать слово: украинский, русский, английский. Не работает в режиме «5 рядов, полная», в терминале и полях пароля. Действие свайпа, начатого с буквы, сработает только от быстрого прямого движения</string>
     <string name="title_gesture_trail">Показывать след жеста</string>
-    <string name="title_slide_keys">Действие при скольжении</string>
+    <string name="title_slide_keys">Клавиши, пройденные пальцем</string>
     <!-- Values are a bitmap, see use in PointerTracker -->
     <string-array name="slide_keys_entries">
-        <item>Игнорировать (рекомендуется)</item>
-        <item>Вводить первый символ</item>
-        <item>Вводить последний символ</item>
-        <item>Вводить первый и последний символ</item>
-        <item>Вводить все затронутые символы</item>
+        <item>Не вводить (рекомендуется)</item>
+        <item>Вводить первую</item>
+        <item>Вводить последнюю</item>
+        <item>Вводить первую и последнюю</item>
+        <item>Вводить все</item>
     </string-array>
 
     <string name="percent">процентов</string>
 
-    <string name="title_top_row_scale">Высота 5-го ряда</string>
+    <string name="title_top_row_scale">Высота верхнего ряда</string>
 
     <string name="title_label_scale">Размер шрифта клавиш</string>
-    <string name="title_top_corner_radius">Скругление верхних углов</string>
+    <string name="title_top_corner_radius">Скругление углов панели</string>
     <string name="title_candidate_scale">Размер текста вариантов</string>
 
     <string name="title_vibrate_len">Длительность вибрации</string>
     <string name="title_vibrate_in_dnd">Вибрация в режиме «Не беспокоить»</string>
     <string name="summary_vibrate_in_dnd">Вибрировать при нажатии даже в режиме «Не беспокоить»</string>
 
-    <string name="title_click_volume">Громкость звука</string>
+    <string name="title_click_volume">Уровень своей громкости</string>
 
-    <string name="title_click_method">Метод контроля громкости</string>
+    <string name="title_click_method">Громкость щелчка</string>
 
     <string-array name="click_method_entries">
-        <item>По умолчанию (отключено)</item>
-        <item>Независимая громкость</item>
-        <item>Использовать системную громкость</item>
-        <item>Реверс системной громкости</item>
+        <item>Как в системе</item>
+        <item>Своя (ползунок ниже)</item>
+        <item>По громкости медиа</item>
+        <item>Обратно громкости медиа</item>
     </string-array>
 
     <string name="title_long_press_duration">Долгое нажатие</string>
 
-    <string name="title_render_mode">Метод отрисовки</string>
+    <string name="title_render_mode">Способ отрисовки клавиатуры</string>
     <string name="render_mode_unavailable">(не меняется на этом устройстве)</string>
     <string-array name="render_mode_entries">
-        <item>Direct draw (экономит память)</item>
-        <item>Программная буферизация (по умолчанию)</item>
-        <item>Аппаратное ускорение (экспериментально)</item>
+        <item>Без буфера (меньше памяти)</item>
+        <item>С буфером (обычно)</item>
+        <item>Через GPU (экспериментально)</item>
     </string-array>
 
     <string name="pref_screen_actions_title">Жесты</string>
-    <string name="pref_screen_actions_title_summary">Свайпы по клавиатуре, клавиши громкости</string>
-    <string name="title_swipe_up">Провести вверх</string>
-    <string name="title_swipe_down">Провести вниз</string>
-    <string name="title_swipe_left">Провести влево</string>
-    <string name="title_swipe_right">Провести вправо</string>
+    <string name="pref_screen_actions_title_summary">Набор жестами, свайпы по клавиатуре, кнопки громкости</string>
+    <string name="title_swipe_up">Вверх</string>
+    <string name="title_swipe_down">Вниз</string>
+    <string name="title_swipe_left">Влево</string>
+    <string name="title_swipe_right">Вправо</string>
     <string name="title_vol_up">Громкость +</string>
-    <string name="title_vol_down">громкость -</string>
+    <string name="title_vol_down">Громкость −</string>
     <string-array name="swipe_action_entries">
-        <item>(нет действия)</item>
+        <item>Нет действия</item>
         <item>Закрыть клавиатуру</item>
-        <item>Вкл/Выкл верхний ряд</item>
-        <item>Запустить настройки</item>
-        <item>Вкл/Выкл варианты</item>
+        <item>Показать/скрыть доп. ряд</item>
+        <item>Открыть настройки</item>
+        <item>Показать/скрыть строку вариантов</item>
         <item>Голосовой ввод</item>
-        <item>Сменить текущий режим</item>
+        <item>Переключить 4 / 5 рядов</item>
         <item>Увеличить высоту</item>
         <item>Уменьшить высоту</item>
         <item>Предыдущий язык</item>
--       <item>Следующий язык</item>
+        <item>Следующий язык</item>
         <item>Одна рука: клавиши слева</item>
         <item>Одна рука: клавиши справа</item>
     </string-array>
@@ -542,7 +539,7 @@
     <string name="summary_landscape_under_cutout_true">В горизонтальной ориентации клавиши занимают и полосу у камеры</string>
     <string name="summary_landscape_under_cutout_false">В горизонтальной ориентации полоса у камеры остаётся пустой</string>
     <string name="title_extension_row_portrait">Верхний дополнительный ряд, вертикально</string>
-    <string name="summary_extension_row_portrait_true">Показан: цифры в 4-рядной раскладке (есть не для всех языков), Esc, символы и Del в компактной, F1–F12, Home и End в полной</string>
+    <string name="summary_extension_row_portrait_true">Показан над клавишами</string>
     <string name="summary_extension_row_portrait_false">Скрыт (жест свайпа вверх может показать его до закрытия клавиатуры)</string>
     <string name="layout_google_system">Google (по теме системы)</string>
     <string name="layout_google_light">Google светлая</string>
@@ -568,7 +565,6 @@
     <string name="layout_keycap">Keycap (по теме системы)</string>
     <string name="layout_mech">Механическая (по теме системы)</string>
     <string name="layout_retro">Ретро-терминал (по теме системы)</string>
-    <string name="layout_photo">Настоящие клавиши</string>
     <string name="title_debug_hide">Скрыть отладку</string>
     <string name="summary_debug_hide">Показать снова: 5 раз нажмите «Версия»</string>
     <string name="debug_shown">Пункты отладки показаны</string>
@@ -582,24 +578,24 @@
     </plurals>
     <string name="emoji_back_to_keyboard">АБВ</string>
     <string name="voice_input_not_found">Голосовой ввод не найден. Включите службу голосового ввода (например, «Голосовой ввод Google») в системных настройках клавиатур.</string>
-    <string name="screen_layout">Раскладка</string>
-    <string name="screen_layout_summary">Режим, высота, доп. ряд, клавиши</string>
+    <string name="screen_layout">Ряды и размер</string>
+    <string name="screen_layout_summary">4 или 5 рядов, доп. ряд, высота, одна рука</string>
     <string name="screen_appearance">Тема и вид</string>
-    <string name="screen_appearance_summary">Тема, размер подписей, подсказки на клавишах</string>
+    <string name="screen_appearance_summary">Тема, промежутки, размер подписей, доп. символы</string>
     <string name="screen_typing">Набор текста</string>
     <string name="screen_typing_summary">Заглавные буквы, Shift, долгое нажатие</string>
-    <string name="screen_correction">Исправление текста</string>
-    <string name="screen_correction_summary">Подсказки слов, автодополнение, исправления, конфиденциальность</string>
+    <string name="screen_correction">Исправление и варианты</string>
+    <string name="screen_correction_summary">Автоисправление, строка вариантов</string>
     <string name="screen_terminal">Терминал и клавиши ПК</string>
-    <string name="screen_terminal_summary">Коды Ctrl, Alt, Meta, Ctrl-A, ConnectBot</string>
+    <string name="screen_terminal_summary">Свой ряд клавиш, Ctrl+A, ConnectBot, Ctrl и Alt для VNC</string>
     <string name="screen_advanced">Дополнительно</string>
-    <string name="screen_advanced_summary">Полноэкранный редактор, способ отрисовки, клавиша голоса</string>
+    <string name="screen_advanced_summary">Показ клавиатуры, уведомление, голосовой ввод</string>
     <string name="cat_mode">Режим</string>
     <string name="cat_size">Размер</string>
     <string name="cat_keys">Клавиши</string>
     <string name="cat_capitals">Заглавные буквы</string>
     <string name="cat_long_press">Долгое нажатие</string>
-    <string name="cat_sliding">Скольжение</string>
+    <string name="cat_sliding">Скольжение по клавишам</string>
     <string name="cat_vibration">Вибрация</string>
     <string name="cat_sound">Звук</string>
     <string name="cat_on_press">При нажатии</string>
@@ -611,18 +607,18 @@
     <string name="summary_emoji_close_after_pick_false">Панель эмодзи остаётся открытой для следующих</string>
     <string-array name="settings_key_entries">
         <item>Стандартная: Tab в компактной, шестерёнка (настройки) в остальных</item>
-        <item>Эмодзи (настройки — долгим нажатием)</item>
-        <item>Буфер обмена (настройки — долгим нажатием)</item>
-        <item>Следующий язык (настройки — долгим нажатием)</item>
-        <item>Голосовой ввод (настройки — долгим нажатием)</item>
+        <item>Эмодзи (настройки: долгое нажатие)</item>
+        <item>Буфер обмена (настройки: долгое нажатие)</item>
+        <item>Следующий язык (настройки: долгое нажатие)</item>
+        <item>Голосовой ввод (настройки: долгое нажатие)</item>
     </string-array>
     <string name="screen_clipboard">Буфер обмена</string>
-    <string name="screen_clipboard_summary">История скопированного, закреплённые записи</string>
+    <string name="screen_clipboard_summary">История, срок хранения, вставка скопированного</string>
     <string name="title_clipboard_history">Сохранять историю буфера обмена</string>
-    <string name="summary_clipboard_history_true">Скопированный текст хранится только на этом устройстве, пароли — нет. Закреплённые записи остаются, пока вы их не удалите</string>
-    <string name="summary_clipboard_history_false">Скопированный текст не сохраняется</string>
-    <string name="summary_clipboard_history_incognito">Пока включено «Всегда инкогнито», ничего нового не сохраняется (Исправление текста → Конфиденциальность)</string>
-    <string name="title_clipboard_history_size">Размер истории (без закреплённых)</string>
+    <string name="summary_clipboard_history_true">Хранится только на этом устройстве. Не хранится то, что приложение пометило как пароль. Закреплённые записи и вкладка «Важное» остаются, пока вы их не удалите</string>
+    <string name="summary_clipboard_history_false">Новое не сохраняется. Уже сохранённые записи остаются в окне буфера обмена, очистите их там</string>
+    <string name="summary_clipboard_history_incognito">Пока включено «Всегда инкогнито», ничего нового не сохраняется («Конфиденциальность»)</string>
+    <string name="title_clipboard_history_size">Сколько записей хранить (без закреплённых и важных)</string>
     <string name="clipboard_title">Буфер обмена</string>
     <string name="clipboard_clear">Очистить</string>
     <string name="clipboard_close">Закрыть</string>
@@ -657,7 +653,7 @@
     <string name="clipboard_title_count">Буфер обмена · %1$d/%2$d</string>
     <string name="clipboard_just_now">только что</string>
     <string name="clipboard_cleared">Удалено записей: %d</string>
-    <string name="title_clipboard_history_expiry">Удалять незакреплённые записи через</string>
+    <string name="title_clipboard_history_expiry">Удалять старые записи через</string>
     <string-array name="clipboard_history_expiry_entries">
         <item>Никогда</item>
         <item>1 час</item>
@@ -669,7 +665,7 @@
     <string name="summary_clipboard_hide_locked">История буфера обмена не открывается, пока устройство заблокировано</string>
     <string name="clipboard_locked">Разблокируйте устройство, чтобы увидеть историю буфера обмена</string>
     <string name="title_clipboard_offer">Предлагать только что скопированный текст</string>
-    <string name="summary_clipboard_offer">Текст, скопированный меньше минуты назад, появляется первым в строке подсказок: нажмите, чтобы вставить. Не предлагается для паролей, в режиме инкогнито и на экране блокировки</string>
+    <string name="summary_clipboard_offer">Текст, скопированный меньше минуты назад, появляется первым в строке вариантов: нажмите, чтобы вставить. Работает там, где видна строка вариантов (в терминалах её нет). Не предлагается для паролей, в режиме инкогнито и на экране блокировки</string>
     <string name="cat_privacy">Конфиденциальность</string>
     <string name="title_incognito_private_fields">Не обучаться в приватных полях</string>
     <string name="summary_incognito_private_fields">Вкладки инкогнито и другие поля, которые об этом просят: набранные слова, эмодзи и скопированный текст не запоминаются</string>
@@ -687,10 +683,10 @@
     <string name="title_space_after_suggestion">Пробел после выбранного варианта</string>
     <string name="summary_space_after_suggestion">После слова, выбранного в строке вариантов, ставится пробел</string>
     <string name="title_keep_addresses">Не исправлять адреса и пути</string>
-    <string name="summary_keep_addresses">Веб-адреса, почта и пути вроде github.com, me@mail.ua или ~/src остаются такими, как набраны: . / : \@ _ внутри не разрывают слово. Слово с точкой в конце исправляется только после пробела или Enter на клавиатуре</string>
+    <string name="summary_keep_addresses">github.com, me@mail.ua, ~/src остаются как набраны. Слово с точкой в конце исправляется после пробела</string>
     <string name="title_domain_popup">Доменные окончания на клавише точки</string>
     <string name="summary_domain_popup">В полях веб-адреса и почты долгое нажатие «.» предлагает .com, .ua, .net, .org и другие</string>
-    <string name="title_space_zwnj">ZWNJ на пробеле (персидский)</string>
+    <string name="title_space_zwnj">Полупробел на пробеле (персидский)</string>
     <string name="summary_space_zwnj">В персидских раскладках долгое нажатие пробела предлагает разъединитель нулевой ширины (полупробел)</string>
     <string name="title_auto_correct_strength">Сила автоисправления</string>
     <string-array name="auto_correct_strength_entries">
@@ -702,7 +698,7 @@
     <string name="title_space_swipe">Свайп по пробелу</string>
     <string-array name="space_swipe_entries">
         <item>Переключает язык</item>
-        <item>Двигает курсор (язык — дополнительной клавишей с глобусом, см. «Раскладка»)</item>
+        <item>Двигает курсор (язык переключает клавиша «Следующий язык», см. «Ряды и размер»)</item>
     </string-array>
     <string name="title_delete_swipe">Свайп влево от Backspace</string>
     <string-array name="delete_swipe_entries">
@@ -729,7 +725,7 @@
     <string name="summary_macro_row_true">Над клавишами</string>
     <string name="summary_macro_row_false">Выключено</string>
     <string name="title_macro_keys">Клавиши ряда</string>
-    <string name="message_macro_keys">Клавиши через пробел.\n\nНазвания: Esc, Tab, Enter, Bksp, Del, Ins, Home, End, PgUp, PgDn, Up, Down, Left, Right, F1–F12, Ctrl, Alt.\nКомбинации: Ctrl+C, Alt+F.\nРедактирование: Copy, Cut, Paste, SelectAll, SelectWord, Undo, Redo, DelWord.\nПанели: Clipboard, Emoji, Voice, OneHand.\nDate, Time, DateTime; формат — после двоеточия: Date:dd.MM.yyyy, DateTime:\"d MMM HH:mm\".\nМедиа: Play, Next, Prev, VolUp, VolDown, Mute.\nЛюбой отдельный символ: | ~ /\nТекст в кавычках вводится как есть: \"sudo \", \"| grep \", \"\\n\" — новая строка.</string>
+    <string name="message_macro_keys">Клавиши через пробел.\n\nНазвания: Esc, Tab, Enter, Bksp, Del, Ins, Home, End, PgUp, PgDn, Up, Down, Left, Right, F1–F12, Ctrl, Alt.\nКомбинации: Ctrl+C, Alt+F.\nРедактирование: Copy, Cut, Paste, SelectAll, SelectWord, Undo, Redo, DelWord.\nПанели: Clipboard, Emoji, Voice, OneHand.\nDate, Time, DateTime; формат пишется после двоеточия: Date:dd.MM.yyyy, DateTime:\"d MMM HH:mm\".\nМедиа: Play, Next, Prev, VolUp, VolDown, Mute.\nЛюбой отдельный символ: | ~ /\nТекст в кавычках вводится как есть: \"sudo \", \"| grep \", \"\\n\" означает новую строку.</string>
     <string name="title_voice_engine">Приложение голосового ввода</string>
     <string name="voice_engine_auto">Автоматически (первая клавиатура голосового ввода)</string>
     <string name="voice_engine_ime_voice">%1$s (голосовой ввод)</string>
@@ -738,8 +734,6 @@
     <string name="voice_engine_recognizer">%1$s (распознавание речи)</string>
     <string name="voice_engine_unavailable">Выбранное приложение больше недоступно, используется «Автоматически»</string>
     <string name="voice_engine_failed">Не удалось запустить распознавание речи</string>
-    <string name="theme_name_mech">Механическая</string>
-    <string name="theme_name_retro">Ретро-терминал</string>
     <string name="theme_variant_auto">Как в системе</string>
     <string name="theme_variant_light">Светлая</string>
     <string name="theme_variant_dark">Тёмная</string>
@@ -749,29 +743,61 @@
     <string name="theme_variant_auto_short">Авто</string>
     <string name="title_omarchy_palette">Цвета темы лаунчера (Omarchy)</string>
     <string name="summary_omarchy_palette_off">Клавиши остаются в выбранной теме</string>
-    <string name="summary_omarchy_palette_on">В цветах живых обоев «Omarchy» из omalauncher, вместе с его темой</string>
+    <string name="summary_omarchy_palette_on">В цветах живых обоев «Omarchy» из omalauncher, вместе с его темой. Пока это включено, выбранная тема клавиатуры не действует</string>
     <string name="summary_omarchy_palette_none">Поставьте живые обои «Omarchy» в omalauncher (меню «Стиль»), чтобы получить цвета его темы; до тех пор действует выбранная тема</string>
     <string name="cat_appearance_theme">Тема</string>
-    <string name="cat_appearance_keys">Клавиши</string>
+    <string name="cat_appearance_keys">Форма</string>
     <string name="cat_appearance_labels">Подписи на клавишах</string>
     <string name="title_extension_row_keys">Клавиши дополнительного ряда</string>
     <string-array name="extension_row_keys_entries">
-        <item>Символы: ` - \\ ; = [ ]</item>
+        <item>Обычные для режима: цифры, символы или F1–F12</item>
         <item>Навигация: Esc, Del, Tab, Home, End, стрелки</item>
     </string-array>
     <string name="title_bottom_row_arrows">Стрелки в нижнем ряду</string>
-    <string name="summary_bottom_row_arrows_true">Стрелки справа от пробела (с дополнительным рядом «Навигация» они вверху, а здесь клавиши, как ниже)</string>
+    <string name="summary_bottom_row_arrows_true">Справа от пробела. С рядом «Навигация» стрелки вверху, а здесь эмодзи, буфер, голос и язык</string>
     <string name="summary_bottom_row_arrows_false">Вместо стрелок: эмодзи, буфер обмена, голосовой ввод и следующий язык</string>
-    <string name="title_narrow_rows">11 клавиш в ряду (узкие телефоны)</string>
+    <string name="title_narrow_rows">11 клавиш в ряду (ЙЦУКЕН)</string>
     <string name="summary_narrow_rows_true">Украинская и русская вертикально: 3 ряда по 11 букв, клавиши шире; Shift и Enter в нижнем ряду, стрелки в дополнительном ряду «Навигация»</string>
     <string name="summary_narrow_rows_false">Украинская и русская: 12 клавиш в ряду, как обычно</string>
+    <string name="theme_wallpaper_colors">Цвета обоев (Material You)</string>
     <string name="title_hint_raise">Высота дополнительных символов</string>
     <string name="summary_hint_raise">Поднимает маленькие символы на клавишах (отрицательное значение опускает); 0 означает привычное место</string>
     <string name="title_key_gap">Промежутки между клавишами</string>
     <string name="summary_key_gap">100% означает промежуток самой темы, меньше делает клавиши шире</string>
     <string name="title_keyboard_notification">Уведомление для вызова клавиатуры</string>
-    <string name="summary_keyboard_notification">Постоянное уведомление: нажмите на него, чтобы открыть клавиатуру в поле, где она не появляется сама</string>
+    <string name="summary_keyboard_notification">Значок в шторке открывает клавиатуру там, где она не появляется сама</string>
     <string name="notification_channel_keyboard">Вызов клавиатуры</string>
     <string name="notification_keyboard_text">Нажмите, чтобы открыть клавиатуру</string>
     <string name="notification_keyboard_settings">Настройки</string>
+    <string name="summary_swipe_gestures">Быстрое прямое движение по клавиатуре. Набору жестами не мешает</string>
+    <string name="summary_volume_keys">Действуют, только пока клавиатура открыта. Кнопка с действием тогда не меняет громкость</string>
+    <string name="cat_gesture_typing">Набор жестами</string>
+    <string name="cat_space_backspace">Пробел и Backspace</string>
+    <string name="summary_only_compact">Только в режиме «5 рядов, компактная»</string>
+    <string name="cat_screen_edges">Края экрана</string>
+    <string name="summary_popup_on">Над пальцем видно, какая клавиша нажата</string>
+    <string name="cat_autocorrect">Автоисправление</string>
+    <string name="cat_suggestion_strip">Строка вариантов</string>
+    <string name="summary_clipboard_offer_off">Нужна строка вариантов («Исправление и варианты»)</string>
+    <string name="cat_show_keyboard">Показ клавиатуры</string>
+    <string name="cat_voice_input">Голосовой ввод</string>
+    <string name="cat_troubleshooting">Устранение проблем</string>
+    <string name="cat_shortcuts">Сочетания клавиш</string>
+    <string name="cat_vnc">Для VNC и удалённого рабочего стола</string>
+    <string name="summary_top_row_scale">Ряд цифр или F1–F12 и дополнительный ряд; остальное место получают другие ряды</string>
+    <string name="format_ms">%.0f мс</string>
+    <string name="summary_top_corner_radius">Только вертикально</string>
+    <string name="screen_privacy">Конфиденциальность</string>
+    <string name="screen_privacy_summary">Инкогнито, выученные слова, буфер на экране блокировки</string>
+    <string name="cat_privacy_typing">Набор</string>
+    <string name="title_extension_row_choice">Верхний дополнительный ряд, вертикально</string>
+    <string-array name="extension_row_choice_entries">
+        <item>Нет (свайп вверх показывает его до закрытия клавиатуры)</item>
+        <item>Обычный для режима: цифры, символы или F1–F12</item>
+        <item>Навигация: Esc, Del, Tab, Home, End, стрелки</item>
+    </string-array>
+    <string name="theme_summary_omarchy">Цвета Omarchy (выбранная тема не действует)</string>
+    <string name="theme_picker_omarchy_note">Включены цвета Omarchy («Тема и вид»): клавиши рисуются в них, а не в выбранной здесь теме.</string>
+    <string name="cat_bottom_row">Нижний ряд</string>
+    <string name="cat_emoji">Эмодзи</string>
 </resources>

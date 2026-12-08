@@ -17,6 +17,9 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:hk="http://schemas.android.com/apk/res-auto">
 
+
+    <PreferenceCategory
+        android:title="@string/cat_show_keyboard">
         <SwitchPreferenceCompat
         android:key="force_keyboard_on"
         android:title="@string/title_force_keyboard_on"
@@ -26,6 +29,13 @@
         android:summaryOff="@string/summary_force_keyboard_on_false"
         />
         <SwitchPreferenceCompat
+        android:key="pref_keyboard_notification"
+        android:title="@string/title_keyboard_notification"
+        android:summary="@string/summary_keyboard_notification"
+        android:persistent="true"
+        android:defaultValue="false"
+        />
+        <SwitchPreferenceCompat
         android:key="fullscreen_override"
         android:title="@string/title_fullscreen_override"
         android:persistent="true"
@@ -33,13 +43,10 @@
         android:summaryOn="@string/summary_fullscreen_override_true"
         android:summaryOff="@string/summary_fullscreen_override_false"
         />
-        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
-        android:defaultValue="@string/default_render_mode"
-        android:entries="@array/render_mode_entries"
-        android:entryValues="@array/render_mode_values"
-        android:key="pref_render_mode"
-        android:persistent="true"
-        android:title="@string/title_render_mode" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_voice_input">
         <ListPreference
         android:key="voice_mode"
         android:title="@string/voice_input"
@@ -47,13 +54,6 @@
         android:entryValues="@array/voice_input_modes_values"
         android:entries="@array/voice_input_modes"
         android:defaultValue="@string/voice_mode_symbols"
-        />
-        <SwitchPreferenceCompat
-        android:key="pref_keyboard_notification"
-        android:title="@string/title_keyboard_notification"
-        android:summary="@string/summary_keyboard_notification"
-        android:persistent="true"
-        android:defaultValue="false"
         />
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:key="pref_voice_engine"
@@ -63,5 +63,16 @@
         android:entryValues="@array/voice_engine_values"
         android:defaultValue="auto"
         />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:title="@string/cat_troubleshooting">
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
+        android:defaultValue="@string/default_render_mode"
+        android:entries="@array/render_mode_entries"
+        android:entryValues="@array/render_mode_values"
+        android:key="pref_render_mode"
+        android:persistent="true"
+        android:title="@string/title_render_mode" />
+    </PreferenceCategory>
 </PreferenceScreen>

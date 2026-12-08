@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Visible packages: dictionary plugin packs (PluginManager) and voice typing keyboards -->
     <queries>
+        <!-- live wallpapers: whether omalauncher's "Omarchy" one is installed (OmarchyPalette) -->
+        <intent>
+            <action android:name="android.service.wallpaper.WallpaperService" />
+        </intent>
         <intent>
             <action android:name="org.pocketworkstation.DICT" />
         </intent>

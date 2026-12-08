@@ -21,25 +21,27 @@ import org.pocketworkstation.pckeyboard.gesture.GesturePath;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 
 /**
- * The trail a gesture leaves over the keys: the last few hundred milliseconds of the path,
- * thinner and fainter the older they are, fading out after the finger lifts. It is coloured
- * by the theme's palette, blending from the head to the tail, and each colour sits on a darker
- * edge of itself, like the side of a keycap, so it shows on light and dark keys alike. It lives in the
- * overlay of the keyboard's parent, so redrawing it does not redraw the keys (the keyboard
- * view is a software layer by default). Points are in key coordinates; setOffset moves them
- * to where the keys are drawn.
+ * The trail a gesture leaves over the keys: the last few hundred milliseconds of the path as
+ * one smooth stroke in the theme's accent, full width at the finger and narrowing to a point
+ * at its oldest end, shrinking away after the finger lifts. It is drawn as a single filled,
+ * anti-aliased shape (the points smoothed, the sides offset along the path), so it has no
+ * joins or overlaps to show. It lives in the overlay of the keyboard's parent, so redrawing it
+ * does not redraw the keys (the keyboard view is a software layer by default). Points are in
+ * key coordinates; setOffset moves them to where the keys are drawn.
  */
 final class GestureTrailDrawable extends Drawable {
     private static final int MAX_POINTS = 64;
     private static final long FADE_MS = 350;
-    // How dark the edge under the trail is against its colour
-    private static final float EDGE_SHADE = 0.68f;
     private static final long FRAME_MS = 16;
+    // The trail over the keys, a little see-through so the letters under it still show
+    private static final int OPACITY = 0xE6;
 
     private final float[] mX = new float[MAX_POINTS];
     private final float[] mY = new float[MAX_POINTS];
@@ -53,11 +55,16 @@ final class GestureTrailDrawable extends Drawable {
     private float mOffsetY;
     private final float mMaxWidth;
     private final float mMinWidth;
-    private final float mEdgeWidth;
     private int mAlpha = 0xFF;
-    private int[] mColors = { 0xFF33B5E5 };
-    private int[] mEdgeColors = { shade(0xFF33B5E5) };
+    private int mColor = 0xFF33B5E5;
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path mPath = new Path();
+    private final RectF mCap = new RectF();
+    // Working arrays: the fresh points, then smoothed (twice as many)
+    private final float[] mPx = new float[MAX_POINTS], mPy = new float[MAX_POINTS], mPw = new float[MAX_POINTS];
+    private final float[] mSx = new float[2 * MAX_POINTS], mSy = new float[2 * MAX_POINTS], mSw = new float[2 * MAX_POINTS];
+    private final float[] mLx = new float[2 * MAX_POINTS], mLy = new float[2 * MAX_POINTS];
+    private final float[] mRx = new float[2 * MAX_POINTS], mRy = new float[2 * MAX_POINTS];
 
     private final Runnable mNextFrame = new Runnable() {
         public void run() {
@@ -66,42 +73,14 @@ final class GestureTrailDrawable extends Drawable {
     };
 
     GestureTrailDrawable(float density) {
-        mMaxWidth = 6 * density;
-        mMinWidth = 2 * density;
-        mEdgeWidth = 1.5f * density;
-        mPaint.setStyle(Paint.Style.STROKE);
-        mPaint.setStrokeCap(Paint.Cap.ROUND);
+        mMaxWidth = 7.2f * density;  // 30% over the first 5.5 dp (the user found it thin)
+        mMinWidth = 0.5f * density;
+        mPaint.setStyle(Paint.Style.FILL);
     }
 
-    /** The palette: the head of the trail takes the first colour, the tail the last. */
+    /** The theme's trail colours: the trail is drawn in the first, its accent. */
     void setColors(int[] colors) {
-        mColors = new int[colors.length];
-        mEdgeColors = new int[colors.length];
-        for (int i = 0; i < colors.length; i++) {
-            mColors[i] = colors[i] | 0xFF000000;
-            mEdgeColors[i] = shade(mColors[i]);
-        }
-    }
-
-    private static int shade(int color) {
-        return 0xFF000000
-                | Math.round(((color >> 16) & 0xFF) * EDGE_SHADE) << 16
-                | Math.round(((color >> 8) & 0xFF) * EDGE_SHADE) << 8
-                | Math.round((color & 0xFF) * EDGE_SHADE);
-    }
-
-    /** The palette colour at u, from 0 (head) to 1 (tail). */
-    private static int blend(int[] colors, float u) {
-        if (colors.length == 1) return colors[0];
-        final float at = Math.max(0f, Math.min(1f, u)) * (colors.length - 1);
-        final int i = Math.min((int) at, colors.length - 2);
-        final float f = at - i;
-        final int a = colors[i];
-        final int b = colors[i + 1];
-        return 0xFF000000
-                | Math.round(((a >> 16) & 0xFF) * (1 - f) + ((b >> 16) & 0xFF) * f) << 16
-                | Math.round(((a >> 8) & 0xFF) * (1 - f) + ((b >> 8) & 0xFF) * f) << 8
-                | Math.round((a & 0xFF) * (1 - f) + (b & 0xFF) * f);
+        mColor = (colors.length > 0 ? colors[0] : 0xFF33B5E5) | 0xFF000000;
     }
 
     void setOffset(float x, float y) {
@@ -155,34 +134,72 @@ final class GestureTrailDrawable extends Drawable {
         if (mCount < 2) return;
         // Point times are MotionEvent times, on the uptime clock
         final long now = SystemClock.uptimeMillis();
-        boolean visible = false;
-        // The edge first, all along, then the colours over it: an edge drawn segment by
-        // segment between the colours would cut across the joins
-        for (int pass = 0; pass < 2; pass++) {
-            final boolean edge = pass == 0;
-            for (int k = 1; k < mCount; k++) {
-                final int a = (mFirst + k - 1) % MAX_POINTS;
-                final int b = (mFirst + k) % MAX_POINTS;
-                final long age = now - mT[b];
-                if (age >= FADE_MS) continue;
-                final float fresh = 1f - Math.max(0, age) / (float) FADE_MS;
-                // 0 at the head of the trail, 1 at its oldest point
-                final float u = (mCount - 1 - k) / (float) (mCount - 1);
-                final float width = mMinWidth + (mMaxWidth - mMinWidth) * fresh;
-                mPaint.setColor(blend(edge ? mEdgeColors : mColors, u));
-                mPaint.setAlpha(Math.round(mAlpha * fresh));
-                mPaint.setStrokeWidth(edge ? width + 2 * mEdgeWidth : width);
-                canvas.drawLine(mX[a] + mOffsetX, mY[a] + mOffsetY,
-                        mX[b] + mOffsetX, mY[b] + mOffsetY, mPaint);
-                visible = true;
+        // The points still fresh, oldest first, each as wide as it is fresh
+        int n = 0;
+        for (int k = 0; k < mCount; k++) {
+            final int i = (mFirst + k) % MAX_POINTS;
+            final long age = now - mT[i];
+            if (age >= FADE_MS) continue;
+            final float fresh = 1f - Math.max(0, age) / (float) FADE_MS;
+            mPx[n] = mX[i] + mOffsetX;
+            mPy[n] = mY[i] + mOffsetY;
+            mPw[n] = fresh;
+            n++;
+        }
+        if (n < 2) {
+            if (!mActive) mCount = 0;
+            return;
+        }
+        // Smoothed once (corner cutting): a polyline of sparse points becomes a curve
+        int m = 0;
+        mSx[m] = mPx[0]; mSy[m] = mPy[0]; mSw[m] = mPw[0]; m++;
+        for (int i = 0; i + 1 < n; i++) {
+            mSx[m] = 0.75f * mPx[i] + 0.25f * mPx[i + 1];
+            mSy[m] = 0.75f * mPy[i] + 0.25f * mPy[i + 1];
+            mSw[m] = 0.75f * mPw[i] + 0.25f * mPw[i + 1];
+            m++;
+            mSx[m] = 0.25f * mPx[i] + 0.75f * mPx[i + 1];
+            mSy[m] = 0.25f * mPy[i] + 0.75f * mPy[i + 1];
+            mSw[m] = 0.25f * mPw[i] + 0.75f * mPw[i + 1];
+            m++;
+        }
+        mSx[m] = mPx[n - 1]; mSy[m] = mPy[n - 1]; mSw[m] = mPw[n - 1]; m++;
+        // The sides: each point moved half its width along the normal of the path there;
+        // the width also narrows from the finger (last point) to the tail (first)
+        float nx = 0, ny = 0;
+        for (int i = 0; i < m; i++) {
+            final int a = Math.max(0, i - 1), b = Math.min(m - 1, i + 1);
+            float dx = mSx[b] - mSx[a], dy = mSy[b] - mSy[a];
+            final float len = (float) Math.hypot(dx, dy);
+            if (len > 0.01f) {
+                nx = -dy / len;
+                ny = dx / len;
             }
+            final float along = m > 1 ? i / (float) (m - 1) : 1f;
+            final float half = 0.5f * (mMinWidth + (mMaxWidth - mMinWidth) * mSw[i] * along);
+            mLx[i] = mSx[i] + nx * half;
+            mLy[i] = mSy[i] + ny * half;
+            mRx[i] = mSx[i] - nx * half;
+            mRy[i] = mSy[i] - ny * half;
         }
-        if (visible) {
-            unscheduleSelf(mNextFrame);
-            scheduleSelf(mNextFrame, now + FRAME_MS);
-        } else if (!mActive) {
-            mCount = 0;
+        mPath.rewind();
+        mPath.moveTo(mLx[0], mLy[0]);
+        for (int i = 1; i < m; i++) mPath.lineTo(mLx[i], mLy[i]);
+        // A round end at the finger, from the left side over the front to the right side
+        final float headHalf = (float) Math.hypot(mLx[m - 1] - mSx[m - 1], mLy[m - 1] - mSy[m - 1]);
+        if (headHalf > 0.01f) {
+            mCap.set(mSx[m - 1] - headHalf, mSy[m - 1] - headHalf,
+                    mSx[m - 1] + headHalf, mSy[m - 1] + headHalf);
+            final float start = (float) Math.toDegrees(Math.atan2(ny, nx));
+            mPath.arcTo(mCap, start, -180f, false);
         }
+        for (int i = m - 1; i >= 0; i--) mPath.lineTo(mRx[i], mRy[i]);
+        mPath.close();
+        mPaint.setColor(mColor);
+        mPaint.setAlpha(Math.round(mAlpha * OPACITY / 255f));
+        canvas.drawPath(mPath, mPaint);
+        unscheduleSelf(mNextFrame);
+        scheduleSelf(mNextFrame, now + FRAME_MS);
     }
 
     @Override

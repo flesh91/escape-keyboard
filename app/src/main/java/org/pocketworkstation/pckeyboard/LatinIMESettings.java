@@ -108,6 +108,7 @@ public class LatinIMESettings extends SettingsActivity
                 case "prefs_actions": return R.xml.prefs_actions;
                 case "prefs_terminal": return R.xml.prefs_terminal;
                 case "prefs_advanced": return R.xml.prefs_advanced;
+                case "prefs_privacy": return R.xml.prefs_privacy;
                 default: return R.xml.prefs;
             }
         }
@@ -120,7 +121,9 @@ public class LatinIMESettings extends SettingsActivity
         public View onCreateView(@androidx.annotation.NonNull LayoutInflater inflater,
                 ViewGroup container, Bundle savedInstanceState) {
             View list = super.onCreateView(inflater, container, savedInstanceState);
-            if (getPreferencesResId() != R.xml.prefs_appearance) return list;
+            // the screens whose settings change how the keys look: the picture above them
+            if (getPreferencesResId() != R.xml.prefs_appearance
+                    && getPreferencesResId() != R.xml.prefs_layout) return list;
             Context ctx = requireContext();
             float d = getResources().getDisplayMetrics().density;
             LinearLayout column = new LinearLayout(ctx);
@@ -162,6 +165,7 @@ public class LatinIMESettings extends SettingsActivity
             mVoicePreference = findPreference(VOICE_SETTINGS_KEY);
             mInputConnectionInfo = findPreference(INPUT_CONNECTION_INFO);
             mLabelVersion = findPreference("label_version");
+            setupExtensionRowChoice();
             if (mLabelVersion != null) setupDebugging();
             Preference clearLearnedWords = findPreference(CLEAR_LEARNED_WORDS_KEY);
             if (clearLearnedWords != null) {
@@ -280,6 +284,7 @@ public class LatinIMESettings extends SettingsActivity
             updateSummaries();
             updateVoiceModeSummary();
             updateVoiceEngineChoices();
+            updateStates();
 
             ListPreference renderMode = findPreference(LatinIME.PREF_RENDER_MODE);
             if (renderMode != null && LatinKeyboardBaseView.sSetRenderMode == null) {
@@ -304,6 +309,80 @@ public class LatinIMESettings extends SettingsActivity
             super.onSharedPreferenceChanged(prefs, key);
             updateVoiceModeSummary();
             updateSummaries();
+            updateStates();
+        }
+
+        /**
+         * Settings that do nothing in the present state look off, and say why: the ones that
+         * hang on a choice in a list, or on a setting of another screen.
+         */
+        private void updateStates() {
+            SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+            Resources res = getResources();
+            boolean compactPortrait = "1".equals(prefs.getString("pref_keyboard_mode_portrait",
+                    res.getString(R.string.default_keyboard_mode_portrait)));
+            boolean compactLandscape = "1".equals(prefs.getString("pref_keyboard_mode_landscape",
+                    res.getString(R.string.default_keyboard_mode_landscape)));
+            onlyWhen(findPreference("pref_narrow_rows"), compactPortrait,
+                    R.string.summary_narrow_rows_true, R.string.summary_narrow_rows_false);
+            onlyWhen(findPreference("pref_bottom_row_arrows"), compactPortrait || compactLandscape,
+                    R.string.summary_bottom_row_arrows_true, R.string.summary_bottom_row_arrows_false);
+            Preference raise = findPreference("pref_hint_raise");
+            if (raise != null) {
+                raise.setEnabled(!"0".equals(prefs.getString("pref_hint_mode",
+                        res.getString(R.string.default_hint_mode))));
+            }
+            Preference volume = findPreference("pref_click_volume");
+            if (volume != null) {
+                volume.setEnabled(!"0".equals(prefs.getString("pref_click_method",
+                        res.getString(R.string.default_click_method))));
+            }
+            Preference period = findPreference("pref_double_space_period");
+            if (period != null) {
+                period.setEnabled(prefs.getBoolean("auto_complete", res.getBoolean(R.bool.enable_autocorrect))
+                        || prefs.getBoolean("quick_fixes", res.getBoolean(R.bool.default_quick_fixes)));
+            }
+            Preference offer = findPreference("pref_clipboard_offer");
+            if (offer != null) {
+                boolean strip = prefs.getBoolean("show_suggestions", res.getBoolean(R.bool.default_suggestions));
+                offer.setEnabled(strip);
+                offer.setSummary(strip ? R.string.summary_clipboard_offer : R.string.summary_clipboard_offer_off);
+            }
+            Preference zwnj = findPreference("pref_space_zwnj");
+            if (zwnj != null) {
+                String langs = prefs.getString(LatinIME.PREF_SELECTED_LANGUAGES, "");
+                zwnj.setVisible((("," + langs).contains(",fa")));
+            }
+        }
+
+        /**
+         * "Top extra row": none, the layout's own or navigation, written to the two settings
+         * the keyboard reads ("extension_row_portrait" and "pref_extension_row_keys").
+         */
+        private void setupExtensionRowChoice() {
+            ListPreference choice = findPreference("pref_extension_row_choice");
+            if (choice == null) return;
+            SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+            boolean shown = prefs.getBoolean(LatinIME.PREF_EXTENSION_ROW_PORTRAIT,
+                    getResources().getBoolean(R.bool.default_extension_row_portrait));
+            choice.setValue(shown ? prefs.getString("pref_extension_row_keys", "symbols") : "none");
+            choice.setOnPreferenceChangeListener((p, value) -> {
+                boolean on = !"none".equals(value);
+                SharedPreferences.Editor edit = prefs.edit()
+                        .putBoolean(LatinIME.PREF_EXTENSION_ROW_PORTRAIT, on);
+                if (on) edit.putString("pref_extension_row_keys", value.toString());
+                edit.apply();
+                return true;
+            });
+        }
+
+        /** A switch that only works with the compact layout: off and saying so otherwise. */
+        private void onlyWhen(Preference p, boolean works, int summaryOn, int summaryOff) {
+            if (!(p instanceof androidx.preference.SwitchPreferenceCompat)) return;
+            androidx.preference.SwitchPreferenceCompat s = (androidx.preference.SwitchPreferenceCompat) p;
+            s.setEnabled(works);
+            s.setSummaryOn(works ? summaryOn : R.string.summary_only_compact);
+            s.setSummaryOff(works ? summaryOff : R.string.summary_only_compact);
         }
 
         private void updateSummaries() {

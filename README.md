@@ -61,7 +61,7 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   (Automatic by default: the first installed voice keyboard).
 - Gesture typing, off by default: slide a finger across the letters and lift to get the word,
   with other guesses in the suggestion strip. Built-in Ukrainian, Russian and English word
-  lists; the trail takes the colours of the theme.
+  lists; the trail is a smooth stroke in the theme's accent colour.
 - Inline autofill suggestions from your password manager (Android 11+).
 - Also optional and off by default:
   - Shift taps change the case of selected text: UPPER, lower, Capitalised.
@@ -86,9 +86,9 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   are as wide as in portrait.
 
 **Themes**
-- Google, Google Material You (wallpaper colours), Cupertino, Keycap, Mechanical, Retro terminal and
-  Material in light and dark; Real keycaps (cut from a photo of a real keyboard), Graphite and the
-  classic Hacker's Keyboard themes.
+- Google (optionally in the wallpaper's colours, Material You), Cupertino, Keycap, Mechanical,
+  Retro Terminal and Material in light and dark; Real Keycaps (cut from a photo of a real
+  keyboard), Graphite and the classic Hacker's Keyboard themes.
 - A theme picker with a preview of each theme. For the themes that have both, choose per theme:
   Auto (follows the system), light or dark, on the card of the theme in use.
 - Optionally, the keys take the colours of [omalauncher](https://github.com/SimonSchubert/omalauncher)'s
@@ -99,7 +99,9 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
 <img src="docs/screenshots/theme-picker.png" alt="Theme picker" width="360">
 
 **Settings**
-- Material 3 settings with full Ukrainian and Russian translations.
+- Material 3 settings with full Ukrainian and Russian translations, grouped by what they change
+  (rows and size, theme, terminal keys, typing, gestures, correction, privacy, clipboard), with a
+  live keyboard preview on the rows and theme screens.
 - An optional notification (off by default) that brings the keyboard up in the open app.
 
 ## Installing

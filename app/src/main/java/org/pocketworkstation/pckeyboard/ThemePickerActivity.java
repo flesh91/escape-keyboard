@@ -53,9 +53,11 @@ import java.util.List;
 public class ThemePickerActivity extends SettingsActivity {
 
     // The themes in the order shown: ids of KeyboardSwitcher.THEMES and their names
-    static final int[] THEME_IDS = {8, 11, 13, 14, 15, 18, 5, 12, 19, 7, 0, 1, 2};
+    // Google in the wallpaper's colours (Material You, 11) is the Google card (8) with its
+    // palette button on, not a card of its own
+    static final int[] THEME_IDS = {8, 13, 14, 15, 18, 5, 12, 19, 7, 0, 1, 2};
     static final int[] THEME_NAMES = {
-        R.string.theme_name_google, R.string.theme_name_you, R.string.theme_name_cupertino,
+        R.string.theme_name_google, R.string.theme_name_cupertino,
         R.string.theme_name_keycap, R.string.theme_name_mech, R.string.theme_name_retro,
         R.string.theme_name_material, R.string.layout_graphite, R.string.layout_photo,
         R.string.layout_material_black, R.string.layout_ics, R.string.layout_gingerbread,
@@ -67,13 +69,21 @@ public class ThemePickerActivity extends SettingsActivity {
         return new Picker();
     }
 
+    static final int GOOGLE = 8, GOOGLE_YOU = 11;
+    /** Whether the Google card means the wallpaper's colours, while another theme is in use. */
+    static final String PREF_GOOGLE_YOU = "pref_theme_google_you";
+
     /** "Google · follows system theme", "Keycap · Dark", "Graphite": the setting's summary. */
     static CharSequence summary(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         KeyboardSwitcher.migrateThemePrefs(prefs);
+        // Omarchy's colours are drawn over whatever theme is chosen
+        if (OmarchyPalette.active(context) != null) {
+            return context.getString(R.string.theme_summary_omarchy);
+        }
         int id = Integer.parseInt(prefs.getString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
                 KeyboardSwitcher.DEFAULT_LAYOUT_ID));
-        String name = null;
+        String name = id == GOOGLE_YOU ? context.getString(R.string.theme_name_you) : null;
         for (int i = 0; i < THEME_IDS.length; i++) {
             if (THEME_IDS[i] == id) name = context.getString(THEME_NAMES[i]);
         }
@@ -95,6 +105,8 @@ public class ThemePickerActivity extends SettingsActivity {
         private final List<MaterialButtonToggleGroup> mModes = new ArrayList<>();
         // Over the mode buttons of a theme not in use: its first tap only makes it the one
         private final List<View> mModeCovers = new ArrayList<>();
+        // The Google card's "wallpaper colours" button (Material You), null below Android 12
+        private MaterialButton mYouButton;
         private int mPrimary, mOutline;
         private boolean mRefreshing;
 
@@ -116,6 +128,14 @@ public class ThemePickerActivity extends SettingsActivity {
             column.setPadding(pad, 0, pad, pad);
             scroll.addView(column);
 
+            if (OmarchyPalette.active(ctx) != null) {
+                // the chosen theme doesn't show while the launcher's colours are on
+                TextView note = new TextView(ctx);
+                note.setText(R.string.theme_picker_omarchy_note);
+                note.setTextSize(14);
+                note.setPadding((int) (8 * d), (int) (12 * d), (int) (8 * d), 0);
+                column.addView(note);
+            }
             GridLayout paired = section(ctx, column, R.string.theme_section_paired, d);
             GridLayout single = section(ctx, column, R.string.theme_section_single, d);
             for (int i = 0; i < THEME_IDS.length; i++) {
@@ -197,13 +217,32 @@ public class ThemePickerActivity extends SettingsActivity {
                     int which = g.indexOfChild(g.findViewById(buttonId));
                     String v = which == 1 ? KeyboardSwitcher.VARIANT_LIGHT
                             : which == 2 ? KeyboardSwitcher.VARIANT_DARK : KeyboardSwitcher.VARIANT_AUTO;
-                    mPrefs.edit().putString(KeyboardSwitcher.variantKey(id), v).apply();
+                    mPrefs.edit().putString(KeyboardSwitcher.variantKey(cardId(id)), v).apply();
                     refresh();
                 });
                 // The buttons with a cover: on a card not in use they look off, and a tap
                 // on them chooses the theme, as a tap anywhere else on the card does
                 FrameLayout box = new FrameLayout(ctx);
-                box.addView(group, new FrameLayout.LayoutParams(
+                View row = group;
+                if (id == GOOGLE && android.os.Build.VERSION.SDK_INT >= 31) {
+                    // Google: the wallpaper's colours (Material You) beside the variant
+                    LinearLayout line = new LinearLayout(ctx);
+                    line.setOrientation(LinearLayout.HORIZONTAL);
+                    line.addView(group, new LinearLayout.LayoutParams(0,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    mYouButton = modeButton(ctx, 0, R.drawable.ic_palette,
+                            R.string.theme_wallpaper_colors, d);
+                    mYouButton.setCheckable(true);
+                    androidx.appcompat.widget.TooltipCompat.setTooltipText(mYouButton,
+                            ctx.getString(R.string.theme_wallpaper_colors));
+                    mYouButton.setOnClickListener(v -> setGoogleYou(mYouButton.isChecked()));
+                    LinearLayout.LayoutParams yp = new LinearLayout.LayoutParams(
+                            (int) (44 * d), ViewGroup.LayoutParams.WRAP_CONTENT);
+                    yp.setMarginStart(gap);
+                    line.addView(mYouButton, yp);
+                    row = line;
+                }
+                box.addView(row, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 cover = new View(ctx);
                 cover.setOnClickListener(v -> choose(id));
@@ -230,7 +269,40 @@ public class ThemePickerActivity extends SettingsActivity {
 
         private void choose(int id) {
             mPrefs.edit().putString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
-                    String.valueOf(id)).apply();
+                    String.valueOf(cardId(id))).apply();
+            refresh();
+        }
+
+        private int chosen() {
+            return Integer.parseInt(mPrefs.getString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
+                    KeyboardSwitcher.DEFAULT_LAYOUT_ID));
+        }
+
+        /** Whether the Google card is in the wallpaper's colours. */
+        private boolean googleYou() {
+            int chosen = chosen();
+            // chosen before (any Android version): the Google card is that one
+            if (chosen == GOOGLE_YOU) return true;
+            if (chosen == GOOGLE || android.os.Build.VERSION.SDK_INT < 31) return false;
+            return mPrefs.getBoolean(PREF_GOOGLE_YOU, false);
+        }
+
+        /** The theme a card stands for: the Google card is Google or Material You. */
+        private int cardId(int id) {
+            return id == GOOGLE && googleYou() ? GOOGLE_YOU : id;
+        }
+
+        /** The palette button: Google in the wallpaper's colours or its own, same variant. */
+        private void setGoogleYou(boolean on) {
+            int from = on ? GOOGLE : GOOGLE_YOU, to = on ? GOOGLE_YOU : GOOGLE;
+            SharedPreferences.Editor edit = mPrefs.edit()
+                    .putBoolean(PREF_GOOGLE_YOU, on)
+                    .putString(KeyboardSwitcher.variantKey(to), KeyboardSwitcher.variant(mPrefs, from));
+            int chosen = chosen();
+            if (chosen == GOOGLE || chosen == GOOGLE_YOU) {
+                edit.putString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT, String.valueOf(to));
+            }
+            edit.apply();
             refresh();
         }
 
@@ -265,11 +337,11 @@ public class ThemePickerActivity extends SettingsActivity {
         private void refresh() {
             Context ctx = requireContext();
             float d = getResources().getDisplayMetrics().density;
-            int chosen = Integer.parseInt(mPrefs.getString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
-                    KeyboardSwitcher.DEFAULT_LAYOUT_ID));
+            int chosen = chosen();
             mRefreshing = true;
+            if (mYouButton != null) mYouButton.setChecked(googleYou());
             for (int i = 0; i < mCards.size(); i++) {
-                int id = THEME_IDS[i];
+                int id = cardId(THEME_IDS[i]);
                 boolean selected = id == chosen;
                 MaterialCardView card = mCards.get(i);
                 card.setChecked(selected);
@@ -293,6 +365,7 @@ public class ThemePickerActivity extends SettingsActivity {
                 }
                 // the theme in use takes the choice; the others show theirs, dimmed
                 mode.setAlpha(selected ? 1f : 0.38f);
+                if (THEME_IDS[i] == GOOGLE && mYouButton != null) mYouButton.setAlpha(selected ? 1f : 0.38f);
                 mModeCovers.get(i).setVisibility(selected ? View.GONE : View.VISIBLE);
                 int which = KeyboardSwitcher.VARIANT_LIGHT.equals(v) ? 1
                         : KeyboardSwitcher.VARIANT_DARK.equals(v) ? 2 : 0;

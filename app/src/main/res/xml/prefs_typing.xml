@@ -32,6 +32,8 @@
         android:defaultValue="@bool/default_caps_lock"
         android:summaryOn="@string/summary_caps_lock_true"
         android:summaryOff="@string/summary_caps_lock_false"
+        
+        android:disableDependentsState="true"
         />
         <SwitchPreferenceCompat
         android:key="pref_shift_lock_modifiers"
@@ -40,6 +42,8 @@
         android:defaultValue="@bool/default_shift_lock_modifiers"
         android:summaryOn="@string/summary_shift_lock_modifiers_true"
         android:summaryOff="@string/summary_shift_lock_modifiers_false"
+        
+        android:dependency="pref_caps_lock"
         />
         <SwitchPreferenceCompat
         android:key="pref_shift_changes_case"
@@ -61,6 +65,16 @@
         android:entries="@array/popup_content_entries"
         android:defaultValue="@string/default_popup_content"
         />
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="@string/default_long_press_duration"
+        hk:minValue="200"
+        hk:maxValue="1000"
+        hk:step="50"
+        hk:displayFormat="@string/format_ms"
+        android:key="pref_long_press_duration"
+        android:title="@string/title_long_press_duration"
+        android:persistent="true"
+        />
         <SwitchPreferenceCompat
         android:key="pref_domain_popup"
         android:title="@string/title_domain_popup"
@@ -75,34 +89,10 @@
         android:persistent="true"
         android:defaultValue="@bool/default_space_zwnj"
         />
-        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
-        android:defaultValue="@string/default_long_press_duration"
-        hk:minValue="100"
-        hk:maxValue="2000"
-        hk:logScale="true"
-        hk:displayFormat="%.0f ms"
-        android:key="pref_long_press_duration"
-        android:title="@string/title_long_press_duration"
-        android:persistent="true"
-        />
     </PreferenceCategory>
 
     <PreferenceCategory
         android:title="@string/cat_sliding">
-        <SwitchPreferenceCompat
-        android:key="pref_gesture_typing"
-        android:title="@string/title_gesture_typing"
-        android:summary="@string/summary_gesture_typing"
-        android:persistent="true"
-        android:defaultValue="@bool/default_gesture_typing"
-        />
-        <SwitchPreferenceCompat
-        android:key="pref_gesture_trail"
-        android:dependency="pref_gesture_typing"
-        android:title="@string/title_gesture_trail"
-        android:persistent="true"
-        android:defaultValue="@bool/default_gesture_trail"
-        />
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:key="pref_slide_keys_int"
         android:title="@string/title_slide_keys"
@@ -118,6 +108,18 @@
         android:defaultValue="@bool/default_momentary_symbols"
         android:summaryOn="@string/summary_momentary_symbols_true"
         android:summaryOff="@string/summary_momentary_symbols_false"
+        />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_emoji">
+        <SwitchPreferenceCompat
+        android:key="pref_emoji_close_after_pick"
+        android:title="@string/title_emoji_close_after_pick"
+        android:persistent="true"
+        android:defaultValue="@bool/default_emoji_close_after_pick"
+        android:summaryOn="@string/summary_emoji_close_after_pick_true"
+        android:summaryOff="@string/summary_emoji_close_after_pick_false"
         />
     </PreferenceCategory>
 

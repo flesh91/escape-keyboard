@@ -5976,8 +5976,9 @@ public class LatinIME extends InputMethodService implements
         mShowSuggestions = sp.getBoolean(PREF_SHOW_SUGGESTIONS, mResources
                 .getBoolean(R.bool.default_suggestions));
 
+        // the same default as the setting shows (prefs_advanced): the mic on the symbols keys
         final String voiceMode = sp.getString(PREF_VOICE_MODE,
-                getString(R.string.voice_mode_main));
+                getString(R.string.voice_mode_symbols));
         boolean enableVoice = !voiceMode
                 .equals(getString(R.string.voice_mode_off))
                 && mEnableVoiceButton;

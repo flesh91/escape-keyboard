@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clipboard history settings -->
+<!-- Privacy: what the keyboard keeps of what you type and copy -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:hk="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/cat_privacy_typing">
+        <SwitchPreferenceCompat
+        android:key="incognito_always"
+        android:title="@string/title_incognito_always"
+        android:summary="@string/summary_incognito_always"
+        android:persistent="true"
+        android:defaultValue="@bool/default_incognito_always"
+        android:disableDependentsState="true"
+        />
+        <SwitchPreferenceCompat
+        android:key="incognito_private_fields"
+        android:title="@string/title_incognito_private_fields"
+        android:summary="@string/summary_incognito_private_fields"
+        android:persistent="true"
+        android:defaultValue="@bool/default_incognito_private_fields"
+        
+        android:dependency="incognito_always"
+        />
+        <SwitchPreferenceCompat
+        android:key="learn_new_words"
+        android:dependency="incognito_always"
+        android:title="@string/title_learn_new_words"
+        android:summary="@string/summary_learn_new_words"
+        android:persistent="true"
+        android:defaultValue="@bool/default_learn_new_words"
+        />
+        <Preference
+        android:key="clear_learned_words"
+        android:title="@string/title_clear_learned_words"
+        android:summary="@string/summary_clear_learned_words"
+        android:persistent="false"
+        />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/screen_clipboard">
+        <SwitchPreferenceCompat
+        android:key="clipboard_hide_locked"
+        android:title="@string/title_clipboard_hide_locked"
+        android:summary="@string/summary_clipboard_hide_locked"
+        android:persistent="true"
+        android:defaultValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

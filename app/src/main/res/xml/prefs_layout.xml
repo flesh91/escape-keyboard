@@ -35,30 +35,14 @@
         android:defaultValue="@string/default_keyboard_mode_landscape"
         android:persistent="true"
         />
-        <SwitchPreferenceCompat
-        android:key="extension_row_portrait"
-        android:title="@string/title_extension_row_portrait"
-        android:persistent="true"
-        android:defaultValue="@bool/default_extension_row_portrait"
-        android:summaryOn="@string/summary_extension_row_portrait_true"
-        android:summaryOff="@string/summary_extension_row_portrait_false"
-        />
+        <!-- One choice for two settings: "extension_row_portrait" (shown or not) and
+             "pref_extension_row_keys" (which keys); LatinIMESettings keeps them in step -->
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
-        android:key="pref_extension_row_keys"
-        android:title="@string/title_extension_row_keys"
-        android:entries="@array/extension_row_keys_entries"
-        android:entryValues="@array/extension_row_keys_values"
-        android:defaultValue="symbols"
-        android:dependency="extension_row_portrait"
-        android:persistent="true"
-        />
-        <SwitchPreferenceCompat
-        android:key="pref_bottom_row_arrows"
-        android:title="@string/title_bottom_row_arrows"
-        android:summaryOn="@string/summary_bottom_row_arrows_true"
-        android:summaryOff="@string/summary_bottom_row_arrows_false"
-        android:defaultValue="true"
-        android:persistent="true"
+        android:key="pref_extension_row_choice"
+        android:title="@string/title_extension_row_choice"
+        android:entries="@array/extension_row_choice_entries"
+        android:entryValues="@array/extension_row_choice_values"
+        android:persistent="false"
         />
         <SwitchPreferenceCompat
         android:key="pref_narrow_rows"
@@ -100,11 +84,20 @@
         hk:asPercent="true"
         android:key="pref_top_row_scale"
         android:persistent="true"
-        android:title="@string/title_top_row_scale" />
+        android:title="@string/title_top_row_scale"
+        android:summary="@string/summary_top_row_scale" />
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/cat_keys">
+        android:title="@string/cat_bottom_row">
+        <SwitchPreferenceCompat
+        android:key="pref_bottom_row_arrows"
+        android:title="@string/title_bottom_row_arrows"
+        android:summaryOn="@string/summary_bottom_row_arrows_true"
+        android:summaryOff="@string/summary_bottom_row_arrows_false"
+        android:defaultValue="true"
+        android:persistent="true"
+        />
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
         android:key="pref_settings_key"
         android:title="@string/title_settings_key"
@@ -112,14 +105,6 @@
         android:entryValues="@array/settings_key_values"
         android:entries="@array/settings_key_entries"
         android:defaultValue="settings"
-        />
-        <SwitchPreferenceCompat
-        android:key="pref_emoji_close_after_pick"
-        android:title="@string/title_emoji_close_after_pick"
-        android:persistent="true"
-        android:defaultValue="@bool/default_emoji_close_after_pick"
-        android:summaryOn="@string/summary_emoji_close_after_pick_true"
-        android:summaryOff="@string/summary_emoji_close_after_pick_false"
         />
     </PreferenceCategory>
 
@@ -162,7 +147,8 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/title_nav_bar_category">
+        android:title="@string/cat_screen_edges"
+        hk:isPreferenceVisible="@bool/cutout_pref_available">
         <SwitchPreferenceCompat
         android:key="nav_bar_space"
         android:title="@string/title_nav_bar_space"
@@ -170,11 +156,6 @@
         android:defaultValue="@bool/default_nav_bar_space"
         android:summaryOn="@string/summary_nav_bar_space_true"
         android:summaryOff="@string/summary_nav_bar_space_false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/title_cutout_category"
-        hk:isPreferenceVisible="@bool/cutout_pref_available">
         <SwitchPreferenceCompat
         android:key="pref_landscape_under_cutout"
         android:title="@string/title_landscape_under_cutout"

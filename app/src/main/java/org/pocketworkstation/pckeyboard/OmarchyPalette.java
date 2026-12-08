@@ -75,6 +75,23 @@ final class OmarchyPalette {
         return v != null ? v : fallback;
     }
 
+    /** Whether a launcher with the "Omarchy" live wallpaper (omalauncher or a fork) is installed. */
+    static boolean launcherInstalled(Context context) {
+        if (Build.VERSION.SDK_INT < 27) return false;
+        try {
+            for (android.content.pm.ResolveInfo info : context.getPackageManager().queryIntentServices(
+                    new android.content.Intent("android.service.wallpaper.WallpaperService"), 0)) {
+                if (info.serviceInfo != null && info.serviceInfo.name != null
+                        && info.serviceInfo.name.endsWith(WALLPAPER_SERVICE)) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            // no answer: as if not installed
+        }
+        return false;
+    }
+
     /** The palette to draw with: null when the setting is off or no Omarchy wallpaper is set. */
     static OmarchyPalette active(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gesture typing trail palettes (gestureTrailColors): the head of the trail takes the first
-     colour, the tail the last. Each theme takes its colours from its own accent keys; the
-     trail draws a darker edge under each colour by itself, like the side of a keycap. -->
+<!-- Gesture typing trail colours (gestureTrailColors): the trail is drawn in the first one,
+     the theme's accent (its Enter or active key). -->
 <resources>
     <!-- Themes without accent keys: blue into violet -->
     <array name="gesture_trail_default">
@@ -55,6 +54,13 @@
     <array name="gesture_trail_google_dark">
         <item>@color/google_dark_active</item>
         <item>#FFD0BCFF</item>
+    </array>
+    <!-- Material You: the wallpaper's accent (system colours on Android 12+) -->
+    <array name="gesture_trail_google_you_light">
+        <item>@color/google_you_light_active</item>
+    </array>
+    <array name="gesture_trail_google_you_dark">
+        <item>@color/google_you_dark_active</item>
     </array>
     <!-- iOS-like themes: the accent blue into indigo -->
     <array name="gesture_trail_ios_light">

@@ -118,6 +118,7 @@ final class KeyboardPreviewPanel extends FrameLayout
             view.setOnTouchListener((v, e) -> true);
 
             GlobalKeyboardSettings settings = LatinIME.sKeyboardSettings;
+            fromSettings(context, settings);
             int mode = settings.keyboardMode;
             int xml = mode == 2 ? R.xml.kbd_full
                     : mode == 1 ? KeyboardSwitcher.compactLayout(context) : R.xml.kbd_qwerty;
@@ -167,6 +168,30 @@ final class KeyboardPreviewPanel extends FrameLayout
         canvas.clipPath(mClip);
         super.dispatchDraw(canvas);
         canvas.restore();
+    }
+
+    /**
+     * The mode, height and extra row of this orientation as the settings now say: the
+     * keyboard takes them in only when it next opens, the picture shows them at once.
+     */
+    private void fromSettings(Context context, GlobalKeyboardSettings settings) {
+        boolean portrait = context.getResources().getConfiguration().orientation
+                != Configuration.ORIENTATION_LANDSCAPE;
+        android.content.res.Resources res = context.getResources();
+        try {
+            settings.keyboardMode = Integer.parseInt(mPrefs.getString(portrait
+                    ? "pref_keyboard_mode_portrait" : "pref_keyboard_mode_landscape",
+                    res.getString(portrait ? R.string.default_keyboard_mode_portrait
+                            : R.string.default_keyboard_mode_landscape)));
+            // read as the keyboard reads it (LatinIME.getHeight: whole percent, 15 to 75)
+            settings.keyboardHeightPercent = LatinIME.getHeight(mPrefs, portrait
+                    ? "settings_height_portrait" : "settings_height_landscape", res.getString(
+                    portrait ? R.string.default_height_portrait : R.string.default_height_landscape));
+        } catch (NumberFormatException e) {
+            // keep what the keyboard set
+        }
+        settings.useExtension = portrait && mPrefs.getBoolean(LatinIME.PREF_EXTENSION_ROW_PORTRAIT,
+                res.getBoolean(R.bool.default_extension_row_portrait));
     }
 
     /** The context in the keyboard's input language, as the keyboard's letters are read in it. */

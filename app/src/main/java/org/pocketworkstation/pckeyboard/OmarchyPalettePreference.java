@@ -38,6 +38,8 @@ public class OmarchyPalettePreference extends SwitchPreferenceCompat
         super.onAttached();
         SharedPreferences prefs = getSharedPreferences();
         if (prefs != null) prefs.registerOnSharedPreferenceChangeListener(this);
+        // only for omalauncher users (and whoever has it on, to turn it off)
+        setVisible(OmarchyPalette.launcherInstalled(getContext()) || isChecked());
         update();
     }
 

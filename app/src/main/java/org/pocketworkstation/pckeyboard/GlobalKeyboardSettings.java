@@ -343,7 +343,8 @@ public final class GlobalKeyboardSettings {
         });
 
         addStringPref("pref_candidate_scale", new StringPref() {
-            public void set(String val) { candidateScalePref = Float.valueOf(val); }
+            // the slider goes to 200%; larger values of older versions are cut there
+            public void set(String val) { candidateScalePref = Math.min(Float.valueOf(val), 2.0f); }
             public String getDefault() { return "1.0"; }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });

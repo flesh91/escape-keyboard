@@ -43,8 +43,8 @@
     <string name="title_debugging">Debugging</string>
     <string name="title_input_connection_details">Input connection details</string>
     <string name="title_version">Version</string>
-    <string name="title_swipe_gestures">Swipe gestures (experimental)</string>
-    <string name="title_hardware_key_actions">Hardware key actions</string>
+    <string name="title_swipe_gestures">Quick swipes across the keyboard</string>
+    <string name="title_hardware_key_actions">Volume buttons</string>
 
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
@@ -53,7 +53,7 @@
     <string name="sound_on_keypress">Sound on keypress</string>
 
     <!-- Option to pop up the character with a larger font above soft keyboard -->
-    <string name="popup_on_keypress">Popup on keypress</string>
+    <string name="popup_on_keypress">Magnify the pressed key</string>
 
     <!-- Option to enable using nearby keys when correcting/predicting -->
     <string name="hit_correction">Correct typing errors</string>
@@ -265,13 +265,13 @@
     <string name="ok">OK</string>
 
     <!-- Preferences item for enabling speech input -->
-    <string name="voice_input">Voice input</string>
+    <string name="voice_input">Microphone key</string>
 
     <!-- Array of Voice Input modes -->
     <string-array name="voice_input_modes">
-        <item>On main keyboard</item>
-        <item>On symbols keyboard</item>
-        <item>Off</item>
+        <item>Instead of the comma or gear</item>
+        <item>On the symbols keyboard</item>
+        <item>Don\'t add</item>
     </string-array>
 
     <!-- Don't translate -->
@@ -289,9 +289,9 @@
 
     <!-- Array of Voice Input modes summary -->
     <string-array name="voice_input_modes_summary">
-        <item>Mic on main keyboard</item>
-        <item>Mic on symbols keyboard</item>
-        <item>Voice input is disabled</item>
+        <item>Mic instead of the comma or gear</item>
+        <item>Mic on the symbols keyboard</item>
+        <item>No mic key</item>
     </string-array>
 
     <!-- Press the "enter" key after the user speaks. Option on settings.-->
@@ -347,7 +347,7 @@
     <string name="prefs_enable_recorrection_summary">Touch entered words to correct them</string>
 
     <string name="pref_screen_feedback_title">Sound and vibration</string>
-    <string name="pref_screen_feedback_title_summary">Key click sound, vibration, key popup</string>
+    <string name="pref_screen_feedback_title_summary">Key click sound, vibration, magnified key</string>
 
     <string name="pref_screen_view_title">Theme and label settings</string>
     <string name="pref_screen_view_title_summary">Configure theming and label display</string>
@@ -356,10 +356,10 @@
     <string name="keyboard_layout">Keyboard Theme</string>
     <string name="layout_basic" translatable="false">Basic</string>
     <string name="layout_high_contrast" translatable="false">Basic (High Contrast)</string>
-    <string name="layout_stone_bold"  translatable="false">Stone (bold)</string>
+    <string name="layout_stone_bold" translatable="false">Stone</string>
     <string name="layout_stone_normal"  translatable="false">Stone (normal)</string>
-    <string name="layout_gingerbread"  translatable="false">Gingerbread</string>
-    <string name="layout_ics"  translatable="false">Ice Cream Sandwich (bright hints)</string>
+    <string name="layout_gingerbread" translatable="false">Gingerbread</string>
+    <string name="layout_ics" translatable="false">Ice Cream Sandwich</string>
 	<string name="layout_material_black" translatable="false">Material Black</string>
     <string name="layout_material_dark" translatable="false">Material Dark</string>
     <string name="layout_material_light" translatable="false">Material Light</string>
@@ -414,9 +414,9 @@
     <string name="title_keyboard_mode_portrait">Keyboard mode, portrait</string>
     <string name="title_keyboard_mode_landscape">Keyboard mode, landscape</string>
     <string-array name="keyboard_mode_entries">
-        <item>4-row Gingerbread layout</item>
-        <item>5-row compact layout</item>
-        <item>Full 5-row layout</item>
+        <item>4 rows, like a phone (no Esc, Ctrl or arrows)</item>
+        <item>5 rows, compact (Esc, Ctrl, Alt, arrows)</item>
+        <item>5 rows, full, like a PC (F1–F12)</item>
     </string-array>
     <string-array name="keyboard_mode_values">
         <item>0</item>
@@ -424,26 +424,26 @@
         <item>2</item>
     </string-array>
 
-    <string name="title_ctrl_a_override">Ctrl-A (select all) override</string>
-    <string name="toast_ctrl_a_override_info">Ctrl-A is disabled. Use Ctrl-Alt-A instead, or enable it in settings.</string>
+    <string name="title_ctrl_a_override">Guard against an accidental Ctrl+A</string>
+    <string name="toast_ctrl_a_override_info">Ctrl+A is off. Press Ctrl+Alt+A or change it in Terminal and PC keys</string>
     <string name="default_ctrl_a_override">2</string>
     <string-array name="ctrl_a_override_entries">
-        <item>Disable Ctrl-A, use Ctrl-Alt-A instead</item>
-        <item>Disable Ctrl-A completely</item>
-        <item>Use Ctrl-A (no override)</item>
+        <item>Off, Ctrl+A works as usual</item>
+        <item>Ctrl+A only as Ctrl+Alt+A</item>
+        <item>Ignore Ctrl+A</item>
     </string-array>
     <string-array name="ctrl_a_override_values">
+        <item>2</item>
         <item>0</item>
         <item>1</item>
-        <item>2</item>
     </string-array>
 
-    <string name="title_chording_ctrl_key">Ctrl key code</string>
+    <string name="title_chording_ctrl_key">Ctrl press</string>
     <string name="default_chording_ctrl_key">0</string>
     <string-array name="chording_ctrl_key_entries">
-        <item>None (ignored when not modifying other keys)</item>
-        <item>Left Ctrl</item>
-        <item>Right Ctrl</item>
+        <item>With the next key (usual)</item>
+        <item>On its own, as left Ctrl</item>
+        <item>On its own, as right Ctrl</item>
     </string-array>
     <string-array name="chording_ctrl_key_values">
         <item>0</item>
@@ -451,12 +451,12 @@
         <item>114</item>
     </string-array>
 
-    <string name="title_chording_alt_key">Alt key code</string>
+    <string name="title_chording_alt_key">Alt press</string>
     <string name="default_chording_alt_key">0</string>
     <string-array name="chording_alt_key_entries">
-        <item>None (ignored when not modifying other keys)</item>
-        <item>Left Alt</item>
-        <item>Right Alt</item>
+        <item>With the next key (usual)</item>
+        <item>On its own, as left Alt</item>
+        <item>On its own, as right Alt</item>
     </string-array>
     <string-array name="chording_alt_key_values">
         <item>0</item>
@@ -464,12 +464,12 @@
         <item>58</item>
     </string-array>
 
-    <string name="title_chording_meta_key">Meta key code</string>
+    <string name="title_chording_meta_key">Meta (❖) press</string>
     <string name="default_chording_meta_key">0</string>
     <string-array name="chording_meta_key_entries">
-        <item>None (ignored when not modifying other keys)</item>
-        <item>Left Meta</item>
-        <item>Right Meta</item>
+        <item>With the next key (usual)</item>
+        <item>On its own, as left Meta</item>
+        <item>On its own, as right Meta</item>
     </string-array>
     <string-array name="chording_meta_key_values">
         <item>0</item>
@@ -477,13 +477,13 @@
         <item>118</item>
     </string-array>
     
-    <string name="title_suggestions_in_landscape">Suggestions in landscape mode</string>
-    <string name="summary_suggestions_in_landscape_true">Same as in portrait mode</string>
-    <string name="summary_suggestions_in_landscape_false">Hide suggestions in landscape mode</string>
+    <string name="title_suggestions_in_landscape">Suggestion strip in landscape</string>
+    <string name="summary_suggestions_in_landscape_true">Shown, as in portrait</string>
+    <string name="summary_suggestions_in_landscape_false">Hidden to free the room</string>
 
-    <string name="title_fullscreen_override">Landscape mode fullscreen editor</string>
-    <string name="summary_fullscreen_override_true">Disabled, use standard view</string>
-    <string name="summary_fullscreen_override_false">Enabled on small devices</string>
+    <string name="title_fullscreen_override">Don\'t expand the input field to full screen</string>
+    <string name="summary_fullscreen_override_true">The app stays visible above the keyboard</string>
+    <string name="summary_fullscreen_override_false">In landscape on small screens the input field takes the whole screen</string>
 
     <string name="title_force_keyboard_on">Show soft keyboard</string>
     <string name="summary_force_keyboard_on_true">Always</string>
@@ -494,26 +494,26 @@
 
     <string name="title_application_category">Application-specific settings</string>
     
-    <string name="title_connectbot_tab_hack">ConnectBot tab key mode</string>
-    <string name="summary_connectbot_tab_hack_true">Enable compatibility workaround</string>
-    <string name="summary_connectbot_tab_hack_false">Send plain Tab key event</string>
+    <string name="title_connectbot_tab_hack">ConnectBot compatibility</string>
+    <string name="summary_connectbot_tab_hack_true">Tab and F1–F10 are sent the way ConnectBot understands them</string>
+    <string name="summary_connectbot_tab_hack_false">Tab and F1–F10 as plain keys (they may not work in ConnectBot)</string>
 
-    <string name="title_caps_lock">Double-tap Shift mode</string>
-    <string name="summary_caps_lock_true">Caps Lock (q1 => Q1)</string>
-    <string name="summary_caps_lock_false">Shift Lock (q1 => Q!)</string>
+    <string name="title_caps_lock">Double Shift turns on Caps Lock</string>
+    <string name="summary_caps_lock_true">Caps Lock: capitals for letters only (q1 ⇒ Q1)</string>
+    <string name="summary_caps_lock_false">Shift Lock: Shift for every key (q1 ⇒ Q!)</string>
 
-    <string name="title_shift_lock_modifiers">Apply Shift Lock to modifier keys?</string>
-    <string name="summary_shift_lock_modifiers_true">Yes, including arrow keys</string>
-    <string name="summary_shift_lock_modifiers_false">No, normal keys only</string>
+    <string name="title_shift_lock_modifiers">Shift Lock applies to arrows and special keys</string>
+    <string name="summary_shift_lock_modifiers_true">Arrows, Tab, Home/End get Shift: the arrows select text</string>
+    <string name="summary_shift_lock_modifiers_false">Letters, digits and symbols only</string>
     <string name="title_shift_changes_case">Shift changes the case of selected text</string>
     <string name="summary_shift_changes_case_true">A tap on Shift turns selected text into UPPER CASE, then lower case, then Capitalised Words</string>
     <string name="summary_shift_changes_case_false">Shift works as usual when text is selected</string>
     
-    <string name="title_hint_mode">Labeled alternate keys</string>
+    <string name="title_hint_mode">Extra symbols on the keys</string>
     <string-array name="hint_modes">
-        <item>Hide hint labels</item>
-        <item>Show ASCII punctuation</item>
-        <item>Show all hint labels</item>
+        <item>Don\'t show</item>
+        <item>Punctuation only</item>
+        <item>All</item>
     </string-array>
 
     <string-array name="hint_modes_values">
@@ -531,16 +531,16 @@
     <string name="summary_momentary_symbols_true">\?123 switches when pressed: slide to a symbol and let go to type it and return to the letters</string>
     <string name="summary_momentary_symbols_false">\?123 switches when you let go</string>
     <string name="title_gesture_typing">Gesture typing</string>
-    <string name="summary_gesture_typing">Slide a finger over the letters to type a word (Ukrainian, Russian, English). A swipe action that starts on a letter needs a quick, straight swipe</string>
+    <string name="summary_gesture_typing">Slide a finger over the letters to type a word: Ukrainian, Russian, English. Not in the 5-row full layout, in terminals and password fields. A swipe action that starts on a letter needs a quick, straight swipe</string>
     <string name="title_gesture_trail">Show the gesture trail</string>
-    <string name="title_slide_keys">Sliding key events</string>
+    <string name="title_slide_keys">Keys the finger slides over</string>
     <!-- Values are a bitmap, see use in PointerTracker -->
     <string-array name="slide_keys_entries">
-        <item>Ignore keys during sliding movement (Recommended)</item>
-        <item>Send first key touched</item>
-        <item>Send last key touched</item>
-        <item>Send first and last key</item>
-        <item>Send all keys touched during sliding movement</item>
+        <item>Don\'t type them (recommended)</item>
+        <item>Type the first</item>
+        <item>Type the last</item>
+        <item>Type the first and the last</item>
+        <item>Type all</item>
     </string-array>
     <string-array name="slide_keys_values">
         <item>0</item>
@@ -552,25 +552,25 @@
  
     <string name="percent">percent</string>
 
-    <string name="title_top_row_scale">5th row height adjustment</string>
+    <string name="title_top_row_scale">Top row height</string>
         
     <string name="title_label_scale">Key label scaling</string>
-    <string name="title_top_corner_radius">Rounded top corners</string>
+    <string name="title_top_corner_radius">Rounded panel corners</string>
     <string name="title_candidate_scale">Suggestion text size</string>
 
     <string name="title_vibrate_len">Vibrate duration</string>
     <string name="title_vibrate_in_dnd">Vibrate in Do Not Disturb</string>
     <string name="summary_vibrate_in_dnd">Vibrate on keypress even in Do Not Disturb</string>
 
-    <string name="title_click_volume">Key click volume</string>
+    <string name="title_click_volume">Own volume level</string>
     <string name="default_click_volume">0.2</string>
-    <string name="title_click_method">Click volume control method</string>
+    <string name="title_click_method">Click volume</string>
     <string name="default_click_method">0</string>
     <string-array name="click_method_entries">
-        <item>System default (ignore click volume)</item>
-        <item>Absolute click volume</item>
-        <item>Follow media volume</item>
-        <item>Reverse media volume</item>
+        <item>As the system</item>
+        <item>Own (slider below)</item>
+        <item>Following the media volume</item>
+        <item>Inverse of the media volume</item>
     </string-array>
     <string-array name="click_method_values">
         <item>0</item>
@@ -581,12 +581,12 @@
     
     <string name="title_long_press_duration">Long-press duration</string>
 
-    <string name="title_render_mode">Drawing method</string>
+    <string name="title_render_mode">How the keyboard is drawn</string>
     <string name="render_mode_unavailable">(not changeable on this device)</string>
     <string-array name="render_mode_entries">
-        <item>Direct draw (saves memory)</item>
-        <item>Software buffered (default)</item>
-        <item>Hardware accelerated (experimental)</item>
+        <item>Without a buffer (less memory)</item>
+        <item>Buffered (usual)</item>
+        <item>On the GPU (experimental)</item>
     </string-array>
     <!-- Keep these values in sync with android.view.View LAYER_TYPE_* definitions -->
     <string-array name="render_mode_values">
@@ -596,25 +596,25 @@
     </string-array>
         
     <string name="pref_screen_actions_title">Gestures</string>
-    <string name="pref_screen_actions_title_summary">Swipes on the keyboard, volume keys</string>
-    <string name="title_swipe_up">Swipe up</string>
-    <string name="title_swipe_down">Swipe down</string>
-    <string name="title_swipe_left">Swipe left</string>
-    <string name="title_swipe_right">Swipe right</string>
-    <string name="title_vol_up">Volume up</string>
-    <string name="title_vol_down">Volume down</string>
+    <string name="pref_screen_actions_title_summary">Gesture typing, swipes on the keyboard, volume buttons</string>
+    <string name="title_swipe_up">Up</string>
+    <string name="title_swipe_down">Down</string>
+    <string name="title_swipe_left">Left</string>
+    <string name="title_swipe_right">Right</string>
+    <string name="title_vol_up">Volume +</string>
+    <string name="title_vol_down">Volume −</string>
         <string-array name="swipe_action_entries">
-        <item>(no action)</item>
+        <item>No action</item>
         <item>Close keyboard</item>
-        <item>Toggle extension row</item>
-        <item>Launch Settings</item>
-        <item>Toggle suggestions</item>
+        <item>Show/hide the extra row</item>
+        <item>Open settings</item>
+        <item>Show/hide the suggestion strip</item>
         <item>Voice input</item>
-        <item>Switch keyboard layout</item>
+        <item>Switch 4 / 5 rows</item>
         <item>Increase height</item>
         <item>Decrease height</item>
         <item>Previous language</item>
--       <item>Next language</item>
+        <item>Next language</item>
         <item>One-handed: keys on the left</item>
         <item>One-handed: keys on the right</item>
         </string-array>
@@ -720,7 +720,7 @@
     <string name="summary_landscape_under_cutout_true">In landscape the keys extend over the strip beside the camera too</string>
     <string name="summary_landscape_under_cutout_false">In landscape the strip beside the camera stays empty</string>
     <string name="title_extension_row_portrait">Top extra row, portrait</string>
-    <string name="summary_extension_row_portrait_true">Shown: digits in the 4-row layout (not every language has them), Esc, symbols and Del in the compact one, F1–F12, Home and End in the full one</string>
+    <string name="summary_extension_row_portrait_true">Shown above the keys</string>
     <string name="summary_extension_row_portrait_false">Hidden (the swipe-up gesture can still show it until the keyboard closes)</string>
     <string name="layout_google_system">Google (follows system theme)</string>
     <string name="layout_google_light">Google Light</string>
@@ -753,24 +753,24 @@
     </plurals>
     <string name="emoji_back_to_keyboard">ABC</string>
     <string name="voice_input_not_found">No voice input found. Turn on a voice typing service (for example Google voice typing) in the system keyboard settings.</string>
-    <string name="screen_layout">Layout</string>
-    <string name="screen_layout_summary">Keyboard mode, height, extra row, keys</string>
+    <string name="screen_layout">Rows and size</string>
+    <string name="screen_layout_summary">4 or 5 rows, extra row, height, one hand</string>
     <string name="screen_appearance">Theme and appearance</string>
-    <string name="screen_appearance_summary">Theme, label size, hints on keys</string>
+    <string name="screen_appearance_summary">Theme, gaps, label size, extra symbols</string>
     <string name="screen_typing">Typing</string>
     <string name="screen_typing_summary">Capital letters, Shift, long press</string>
-    <string name="screen_correction">Text correction</string>
-    <string name="screen_correction_summary">Word suggestions, auto-completion, corrections, privacy</string>
+    <string name="screen_correction">Correction and suggestions</string>
+    <string name="screen_correction_summary">Auto-correction, suggestion strip</string>
     <string name="screen_terminal">Terminal and PC keys</string>
-    <string name="screen_terminal_summary">Ctrl, Alt and Meta codes, Ctrl-A, ConnectBot</string>
+    <string name="screen_terminal_summary">Custom key row, Ctrl+A, ConnectBot, Ctrl and Alt for VNC</string>
     <string name="screen_advanced">Advanced</string>
-    <string name="screen_advanced_summary">Fullscreen editor, drawing method, voice key</string>
+    <string name="screen_advanced_summary">Showing the keyboard, notification, voice input</string>
     <string name="cat_mode">Mode</string>
     <string name="cat_size">Size</string>
     <string name="cat_keys">Keys</string>
     <string name="cat_capitals">Capital letters</string>
     <string name="cat_long_press">Long press</string>
-    <string name="cat_sliding">Sliding</string>
+    <string name="cat_sliding">Sliding across keys</string>
     <string name="cat_vibration">Vibration</string>
     <string name="cat_sound">Sound</string>
     <string name="cat_on_press">On key press</string>
@@ -798,15 +798,15 @@
     <string name="layout_keycap">Keycap (follows system theme)</string>
     <string name="layout_mech">Mechanical (follows system theme)</string>
     <string name="layout_retro">Retro terminal (follows system theme)</string>
-    <string name="layout_photo">Real keycaps</string>
+    <string name="layout_photo" translatable="false">Real Keycaps</string>
     <string name="layout_ios_system">Cupertino (follows system theme)</string>
     <string name="screen_clipboard">Clipboard</string>
-    <string name="screen_clipboard_summary">History of copied text, pinned items</string>
+    <string name="screen_clipboard_summary">History, how long it\'s kept, pasting what you copied</string>
     <string name="title_clipboard_history">Keep clipboard history</string>
-    <string name="summary_clipboard_history_true">Copied text is kept on this device only, passwords are not. Pinned items stay until you delete them</string>
-    <string name="summary_clipboard_history_false">Copied text is not kept</string>
-    <string name="summary_clipboard_history_incognito">Nothing new is kept while \"Always incognito\" is on (Text correction → Privacy)</string>
-    <string name="title_clipboard_history_size">History size (pinned items not counted)</string>
+    <string name="summary_clipboard_history_true">Kept on this device only. Text an app marks as a password is not kept. Pinned items and the Important tab stay until you delete them</string>
+    <string name="summary_clipboard_history_false">Nothing new is kept. Items already kept stay in the clipboard window; clear them there</string>
+    <string name="summary_clipboard_history_incognito">Nothing new is kept while \"Always incognito\" is on (Privacy)</string>
+    <string name="title_clipboard_history_size">How many items to keep (pinned and important not counted)</string>
     <string name="clipboard_title">Clipboard</string>
     <string name="clipboard_clear">Clear</string>
     <string name="clipboard_close">Close</string>
@@ -853,7 +853,7 @@
     <string name="clipboard_count" translatable="false">%1$d/%2$d</string>
     <string name="clipboard_just_now">just now</string>
     <string name="clipboard_cleared">Entries cleared: %d</string>
-    <string name="title_clipboard_history_expiry">Delete unpinned items after</string>
+    <string name="title_clipboard_history_expiry">Delete old items after</string>
     <string-array name="clipboard_history_expiry_entries">
         <item>Never</item>
         <item>1 hour</item>
@@ -872,7 +872,7 @@
     <string name="summary_clipboard_hide_locked">Clipboard history doesn\'t open while the device is locked</string>
     <string name="clipboard_locked">Unlock the device to see clipboard history</string>
     <string name="title_clipboard_offer">Offer the last copied text</string>
-    <string name="summary_clipboard_offer">Text copied less than a minute ago appears first in the suggestion strip: tap it to paste. Never offered for passwords, in incognito or on the lock screen</string>
+    <string name="summary_clipboard_offer">Text copied less than a minute ago appears first in the suggestion strip: tap it to paste. Works where the suggestion strip is shown (terminals have none). Never offered for passwords, in incognito or on the lock screen</string>
     <string name="cat_privacy">Privacy</string>
     <string name="title_incognito_private_fields">Don\'t learn in private fields</string>
     <string name="summary_incognito_private_fields">Incognito tabs and other fields that ask for it: typed words, emoji and copied text are not remembered</string>
@@ -892,10 +892,10 @@
     <string name="title_space_after_suggestion">Space after a picked suggestion</string>
     <string name="summary_space_after_suggestion">A word tapped in the suggestion strip is followed by a space</string>
     <string name="title_keep_addresses">Don\'t autocorrect addresses and paths</string>
-    <string name="summary_keep_addresses">Web addresses, emails and paths such as github.com, me@mail.ua or ~/src stay as typed: . / : \@ _ inside them don\'t end the word. A word ending in a full stop is corrected only after the keyboard\'s space or Enter</string>
+    <string name="summary_keep_addresses">github.com, me@mail.ua, ~/src stay as typed. A word ending in a full stop is corrected after the space</string>
     <string name="title_domain_popup">Domain endings on the dot key</string>
     <string name="summary_domain_popup">In web address and email fields, a long press on \".\" offers .com, .ua, .net, .org and more</string>
-    <string name="title_space_zwnj">ZWNJ on space (Persian)</string>
+    <string name="title_space_zwnj">Half space on the space bar (Persian)</string>
     <string name="summary_space_zwnj">In the Persian layouts, a long press on space offers the zero-width non-joiner (half space)</string>
     <string name="title_auto_correct_strength">Auto-correction strength</string>
     <string-array name="auto_correct_strength_values" translatable="false">
@@ -917,7 +917,7 @@
     </string-array>
     <string-array name="space_swipe_entries">
         <item>Switches the language</item>
-        <item>Moves the cursor (switch the language with the extra key set to the globe)</item>
+        <item>Moves the cursor (the Next language key switches the language, see Rows and size)</item>
     </string-array>
 
     <!-- Sliding left from Backspace -->
@@ -980,12 +980,12 @@
         <item>auto</item>
     </string-array>
     <string name="theme_name_google" translatable="false">Google</string>
-    <string name="theme_name_you" translatable="false">Google Material You</string>
+    <string name="theme_name_you" translatable="false">Google (Material You)</string>
     <string name="theme_name_cupertino" translatable="false">Cupertino</string>
     <string name="theme_name_keycap" translatable="false">Keycap</string>
     <string name="theme_name_material" translatable="false">Material</string>
-    <string name="theme_name_mech">Mechanical</string>
-    <string name="theme_name_retro">Retro terminal</string>
+    <string name="theme_name_mech" translatable="false">Mechanical</string>
+    <string name="theme_name_retro" translatable="false">Retro Terminal</string>
     <string name="theme_variant_auto">Follow system theme</string>
     <string name="theme_variant_light">Light</string>
     <string name="theme_variant_dark">Dark</string>
@@ -996,33 +996,71 @@
     <string name="theme_variant_auto_short">Auto</string>
     <string name="title_omarchy_palette">Colours of the launcher\'s theme (Omarchy)</string>
     <string name="summary_omarchy_palette_off">The keys keep the chosen theme</string>
-    <string name="summary_omarchy_palette_on">In the colours of omalauncher\'s live wallpaper “Omarchy”, changing with its theme</string>
+    <string name="summary_omarchy_palette_on">In the colours of omalauncher\'s live wallpaper "Omarchy", changing with its theme. The keyboard theme you chose doesn\'t show while this is on</string>
     <string name="summary_omarchy_palette_none">Set omalauncher\'s live wallpaper “Omarchy” (Style menu) to get its theme\'s colours; until then the chosen theme stays</string>
     <string name="cat_appearance_theme">Theme</string>
-    <string name="cat_appearance_keys">Keys</string>
+    <string name="cat_appearance_keys">Shape</string>
     <string name="cat_appearance_labels">Labels on the keys</string>
     <string name="title_extension_row_keys">Keys of the extra row</string>
     <string-array name="extension_row_keys_entries">
-        <item>Symbols: ` - \\ ; = [ ]</item>
+        <item>Usual for the mode: digits, symbols or F1–F12</item>
         <item>Navigation: Esc, Del, Tab, Home, End, arrows</item>
     </string-array>
     <string name="title_bottom_row_arrows">Arrows in the bottom row</string>
-    <string name="summary_bottom_row_arrows_true">The arrow keys are right of the space bar (with the navigation extra row they are on top, and these places get the keys below)</string>
+    <string name="summary_bottom_row_arrows_true">Right of the space bar. With the navigation extra row the arrows are on top, and here are emoji, clipboard, voice and language</string>
     <string name="summary_bottom_row_arrows_false">Instead of the arrows: emoji, clipboard, voice input and the next language</string>
     <string-array name="extension_row_keys_values" translatable="false">
         <item>symbols</item>
         <item>navigation</item>
     </string-array>
-    <string name="title_narrow_rows">11 keys in a row (narrow phones)</string>
+    <string name="title_narrow_rows">11 keys in a row (ЙЦУКЕН)</string>
     <string name="summary_narrow_rows_true">Ukrainian and Russian in portrait: 3 rows of 11 letters, wider keys; Shift and Enter in the bottom row, the arrows in the navigation extra row</string>
     <string name="summary_narrow_rows_false">Ukrainian and Russian: 12 keys in a row, as usual</string>
+    <string name="theme_wallpaper_colors">Wallpaper colours (Material You)</string>
     <string name="title_hint_raise">Height of the extra symbols</string>
     <string name="summary_hint_raise">Raises the small symbols on the keys (negative lowers them); 0 is where they have always been</string>
     <string name="title_key_gap">Gaps between keys</string>
     <string name="summary_key_gap">100% is the theme\'s own gap, less makes the keys wider</string>
     <string name="title_keyboard_notification">Notification to bring up the keyboard</string>
-    <string name="summary_keyboard_notification">An ongoing notification: tap it to open the keyboard in a field where it doesn\'t come up by itself</string>
+    <string name="summary_keyboard_notification">An icon in the notification shade opens the keyboard where it doesn\'t come up by itself</string>
     <string name="notification_channel_keyboard">Bringing up the keyboard</string>
     <string name="notification_keyboard_text">Tap to open the keyboard</string>
     <string name="notification_keyboard_settings">Settings</string>
+    <string name="summary_swipe_gestures">A fast straight move across the keyboard. It doesn\'t get in the way of gesture typing</string>
+    <string name="summary_volume_keys">Only while the keyboard is open. A button with an action then doesn\'t change the volume</string>
+    <string name="cat_gesture_typing">Gesture typing</string>
+    <string name="cat_space_backspace">Space bar and Backspace</string>
+    <string name="summary_only_compact">Only with the 5-row compact layout</string>
+    <string name="cat_screen_edges">Screen edges</string>
+    <string name="summary_popup_on">Shows above the finger which key is pressed</string>
+    <string name="cat_autocorrect">Auto-correction</string>
+    <string name="cat_suggestion_strip">Suggestion strip</string>
+    <string name="summary_clipboard_offer_off">Needs the suggestion strip (Correction and suggestions)</string>
+    <string name="cat_show_keyboard">Showing the keyboard</string>
+    <string name="cat_voice_input">Voice input</string>
+    <string name="cat_troubleshooting">Troubleshooting</string>
+    <string name="cat_shortcuts">Key combinations</string>
+    <string name="cat_vnc">For VNC and remote desktop</string>
+    <string name="summary_top_row_scale">The digit or F1–F12 row and the extra row; the other rows get the room left</string>
+    <string name="format_ms">%.0f ms</string>
+    <string name="summary_top_corner_radius">Portrait only</string>
+    <string name="cat_connectbot" translatable="false">ConnectBot</string>
+    <string name="screen_privacy">Privacy</string>
+    <string name="screen_privacy_summary">Incognito, learned words, clipboard on the lock screen</string>
+    <string name="cat_privacy_typing">Typing</string>
+    <string name="title_extension_row_choice">Top extra row, portrait</string>
+    <string-array name="extension_row_choice_entries">
+        <item>None (a swipe up shows it until the keyboard closes)</item>
+        <item>Usual for the mode: digits, symbols or F1–F12</item>
+        <item>Navigation: Esc, Del, Tab, Home, End, arrows</item>
+    </string-array>
+    <string-array name="extension_row_choice_values" translatable="false">
+        <item>none</item>
+        <item>symbols</item>
+        <item>navigation</item>
+    </string-array>
+    <string name="theme_summary_omarchy">Omarchy colours (the chosen theme doesn\'t show)</string>
+    <string name="theme_picker_omarchy_note">Omarchy colours are on (Theme and look): the keys are drawn in them, not in the theme chosen here.</string>
+    <string name="cat_bottom_row">Bottom row</string>
+    <string name="cat_emoji">Emoji</string>
 </resources>
