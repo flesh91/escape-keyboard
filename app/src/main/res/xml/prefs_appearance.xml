@@ -16,7 +16,10 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:hk="http://schemas.android.com/apk/res-auto">
+    <!-- The keyboard preview stays above this list (KeyboardPreviewPanel, LatinIMESettings) -->
 
+    <PreferenceCategory
+        android:title="@string/cat_appearance_theme">
         <org.pocketworkstation.pckeyboard.ThemePickerPreference
         android:key="pref_keyboard_layout_picker"
         android:title="@string/keyboard_layout" />
@@ -25,15 +28,10 @@
         android:title="@string/title_omarchy_palette"
         android:persistent="true"
         android:defaultValue="false" />
-        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
-        android:defaultValue="1.0"
-        hk:minValue="0.5"
-        hk:maxValue="2.0"
-        hk:logScale="true"
-        hk:asPercent="true"
-        android:key="pref_label_scale_v2"
-        android:persistent="true"
-        android:title="@string/title_label_scale" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_appearance_keys">
         <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
         android:defaultValue="100"
         hk:minValue="0"
@@ -53,15 +51,19 @@
         android:key="pref_top_corner_radius"
         android:persistent="true"
         android:title="@string/title_top_corner_radius" />
-        <org.pocketworkstation.pckeyboard.KeyboardPreviewPreference
-        android:key="pref_keyboard_preview" />
-        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
-        android:defaultValue="@string/default_hint_mode"
-        android:entries="@array/hint_modes"
-        android:entryValues="@array/hint_modes_values"
-        android:key="pref_hint_mode"
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cat_appearance_labels">
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="1.0"
+        hk:minValue="0.5"
+        hk:maxValue="2.0"
+        hk:logScale="true"
+        hk:asPercent="true"
+        android:key="pref_label_scale_v2"
         android:persistent="true"
-        android:title="@string/title_hint_mode" />
+        android:title="@string/title_label_scale" />
         <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
         android:defaultValue="0"
         hk:minValue="-3"
@@ -72,5 +74,13 @@
         android:persistent="true"
         android:title="@string/title_hint_raise"
         android:summary="@string/summary_hint_raise" />
+        <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
+        android:defaultValue="@string/default_hint_mode"
+        android:entries="@array/hint_modes"
+        android:entryValues="@array/hint_modes_values"
+        android:key="pref_hint_mode"
+        android:persistent="true"
+        android:title="@string/title_hint_mode" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

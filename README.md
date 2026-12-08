@@ -89,8 +89,8 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   Auto (follows the system), light or dark, on the card of the theme in use.
 - Optionally, the keys take the colours of [omalauncher](https://github.com/SimonSchubert/omalauncher)'s
   Omarchy theme (its live wallpaper "Omarchy"), changing with it.
-- Theme and look: the gaps between tile keys (Google, Cupertino and the like) and the height
-  of the small symbols on the keys, with a preview of the keyboard right under the sliders.
+- Theme and look: the gaps between the keys (any theme) and the height of the small symbols
+  on the keys, with a preview of the keyboard that stays at the top while the settings scroll.
 
 <img src="docs/screenshots/theme-picker.png" alt="Theme picker" width="360">
 

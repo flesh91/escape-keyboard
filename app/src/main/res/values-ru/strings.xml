@@ -751,10 +751,13 @@
     <string name="summary_omarchy_palette_off">Клавиши остаются в выбранной теме</string>
     <string name="summary_omarchy_palette_on">В цветах живых обоев «Omarchy» из omalauncher, вместе с его темой</string>
     <string name="summary_omarchy_palette_none">Поставьте живые обои «Omarchy» в omalauncher (меню «Стиль»), чтобы получить цвета его темы; до тех пор действует выбранная тема</string>
+    <string name="cat_appearance_theme">Тема</string>
+    <string name="cat_appearance_keys">Клавиши</string>
+    <string name="cat_appearance_labels">Подписи на клавишах</string>
     <string name="title_hint_raise">Высота дополнительных символов</string>
     <string name="summary_hint_raise">Поднимает маленькие символы на клавишах (отрицательное значение опускает); 0 означает привычное место</string>
     <string name="title_key_gap">Промежутки между клавишами</string>
-    <string name="summary_key_gap">Для тем с отдельными плитками клавиш (Google, Cupertino и т. п.): 100% означает промежуток самой темы, меньше делает клавиши шире</string>
+    <string name="summary_key_gap">100% означает промежуток самой темы, меньше делает клавиши шире</string>
     <string name="title_keyboard_notification">Уведомление для вызова клавиатуры</string>
     <string name="summary_keyboard_notification">Постоянное уведомление: нажмите на него, чтобы открыть клавиатуру в поле, где она не появляется сама</string>
     <string name="notification_channel_keyboard">Вызов клавиатуры</string>

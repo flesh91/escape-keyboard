@@ -998,10 +998,13 @@
     <string name="summary_omarchy_palette_off">The keys keep the chosen theme</string>
     <string name="summary_omarchy_palette_on">In the colours of omalauncher\'s live wallpaper “Omarchy”, changing with its theme</string>
     <string name="summary_omarchy_palette_none">Set omalauncher\'s live wallpaper “Omarchy” (Style menu) to get its theme\'s colours; until then the chosen theme stays</string>
+    <string name="cat_appearance_theme">Theme</string>
+    <string name="cat_appearance_keys">Keys</string>
+    <string name="cat_appearance_labels">Labels on the keys</string>
     <string name="title_hint_raise">Height of the extra symbols</string>
     <string name="summary_hint_raise">Raises the small symbols on the keys (negative lowers them); 0 is where they have always been</string>
     <string name="title_key_gap">Gaps between keys</string>
-    <string name="summary_key_gap">For themes with separate key tiles (Google, Cupertino and the like): 100% is the theme\'s own gap, less makes the keys wider</string>
+    <string name="summary_key_gap">100% is the theme\'s own gap, less makes the keys wider</string>
     <string name="title_keyboard_notification">Notification to bring up the keyboard</string>
     <string name="summary_keyboard_notification">An ongoing notification: tap it to open the keyboard in a field where it doesn\'t come up by itself</string>
     <string name="notification_channel_keyboard">Bringing up the keyboard</string>

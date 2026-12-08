@@ -31,7 +31,11 @@ import android.text.AutoText;
 import android.text.InputType;
 import android.util.Log;
 
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -106,6 +110,41 @@ public class LatinIMESettings extends SettingsActivity
                 case "prefs_advanced": return R.xml.prefs_advanced;
                 default: return R.xml.prefs;
             }
+        }
+
+        /**
+         * Theme and look: the keyboard preview above the list, staying in place while the
+         * settings scroll, so each slider is seen with what it does.
+         */
+        @Override
+        public View onCreateView(@androidx.annotation.NonNull LayoutInflater inflater,
+                ViewGroup container, Bundle savedInstanceState) {
+            View list = super.onCreateView(inflater, container, savedInstanceState);
+            if (getPreferencesResId() != R.xml.prefs_appearance) return list;
+            Context ctx = requireContext();
+            float d = getResources().getDisplayMetrics().density;
+            LinearLayout column = new LinearLayout(ctx);
+            column.setOrientation(LinearLayout.VERTICAL);
+            KeyboardPreviewPanel preview = new KeyboardPreviewPanel(ctx);
+            final int side = (int) (16 * d);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(side, (int) (4 * d), side, (int) (8 * d));
+            column.addView(preview, lp);
+            // in landscape, clear of the camera cutout and the navigation bar as the list is
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(preview, (v, insets) -> {
+                androidx.core.graphics.Insets bars = insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                        | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) v.getLayoutParams();
+                p.leftMargin = side + bars.left;
+                p.rightMargin = side + bars.right;
+                v.setLayoutParams(p);
+                return insets;
+            });
+            column.addView(list, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            return column;
         }
 
         @Override

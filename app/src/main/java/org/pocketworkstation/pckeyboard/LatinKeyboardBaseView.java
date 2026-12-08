@@ -1183,8 +1183,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         float radius;
         if (bg.getCurrent() instanceof InsetDrawable) {
             // tile themes: fill exactly the visible tile
-            mActiveRect.set(mPadding.left - gapX(), mPadding.top - gapY(),
-                    key.width - mPadding.right + gapX(), key.height - mPadding.bottom + gapY());
+            mActiveRect.set(mPadding.left - gapX(bg), mPadding.top - gapY(bg),
+                    key.width - mPadding.right + gapX(bg), key.height - mPadding.bottom + gapY(bg));
             radius = mKeyActiveRadius >= 0 ? mKeyActiveRadius : 6 * d;
         } else {
             mActiveRect.set(2 * d, 2 * d, key.width - 2 * d, key.height - 2 * d);
@@ -1222,6 +1222,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mCornerTL[2] = 0;
         mCornerTR[2] = 0;
         float r = mTopCornerRadius;
+        if (r > 0 && mPictureAtBottom) {
+            // a picture of the keyboard (settings): the panel is the keyboard itself
+            mCornerTL[0] = r;
+            mCornerTR[0] = getWidth() - r;
+            mCornerTL[1] = mCornerTR[1] = r;
+            mCornerTL[2] = mCornerTR[2] = r;
+            return;
+        }
         if (r <= 0 || !(getParent() instanceof View)) return;
         View panel = (View) getParent();
         panel.getLocationInWindow(mPanelLocation);
@@ -1240,14 +1248,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mCornerBR[2] = 0;
         if (Build.VERSION.SDK_INT < 31) return;
         WindowInsets insets = getRootWindowInsets();
-        if (insets == null) return;
-        if (mPictureAtBottom) {
-            // a picture of the keyboard (settings): placed as the keyboard is, along the bottom
-            mWindowLocation[0] = 0;
-            mWindowLocation[1] = getRootView().getHeight() - getHeight();
-        } else {
-            getLocationInWindow(mWindowLocation);
-        }
+        // a picture of the keyboard (settings) keeps square bottom corners: phones without
+        // rounded screens show the keyboard so
+        if (insets == null || mPictureAtBottom) return;
+        getLocationInWindow(mWindowLocation);
         setCorner(mCornerBL, insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT));
         setCorner(mCornerBR, insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT));
     }
@@ -1256,7 +1260,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
     /**
      * Drawn as a picture of the keyboard somewhere on the screen (the settings preview): the
-     * corner keys are rounded as they are with the keyboard along the screen bottom.
+     * keys aren't cut along the screen's bottom corners, and the panel's top corners are
+     * the picture's own.
      */
     void setPictureAtBottom(boolean picture) {
         mPictureAtBottom = picture;
@@ -1284,10 +1289,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         }
         // Keys drawn with a gap (inset tiles) keep the same gap along the curve
         boolean tile = bg.getCurrent() instanceof InsetDrawable;
-        float gap = tile ? Math.min(mPadding.left - gapX(), mPadding.bottom - gapY()) : 0;
-        float topGap = tile ? Math.min(mPadding.left - gapX(), mPadding.top - gapY()) : 0;
+        float gap = tile ? Math.min(mPadding.left - gapX(bg), mPadding.bottom - gapY(bg)) : 0;
+        float topGap = tile ? Math.min(mPadding.left - gapX(bg), mPadding.top - gapY(bg)) : 0;
         // the layer takes in all of the tile, which reaches past the key with smaller gaps
-        int gx = tile ? gapX() : 0, gy = tile ? gapY() : 0;
+        int gx = gapX(bg), gy = gapY(bg);
         int save = canvas.saveLayer(-gx, -gy, w + gx, h + gy, null);
         bg.draw(canvas);
         if (bl) cutCorner(canvas, mCornerBL, true, false, gap, left, top);
@@ -1297,13 +1302,81 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         canvas.restoreToCount(save);
     }
 
-    /** How far a tile key reaches into the theme's gap, by the gap setting (0 at 100%). */
-    private int gapX() {
-        return Math.round(mPadding.left * (1 - Math.max(0, Math.min(100, LatinIME.sKeyboardSettings.keyGap)) / 100f));
+    /**
+     * How far a key reaches into the theme's gap, by the gap setting (0 at 100%): a tile
+     * key (inset) by its inset, a key drawn from a picture (the classic themes) by the clear
+     * edge of that picture.
+     */
+    private int gapX(Drawable bg) {
+        float shrink = gapShrink();
+        if (shrink <= 0) return 0;
+        if (bg.getCurrent() instanceof InsetDrawable) return Math.round(mPadding.left * shrink);
+        Rect m = imageMargin(bg);
+        return Math.round(Math.min(m.left, m.right) * shrink);
     }
 
-    private int gapY() {
-        return Math.round(mPadding.top * (1 - Math.max(0, Math.min(100, LatinIME.sKeyboardSettings.keyGap)) / 100f));
+    private int gapY(Drawable bg) {
+        float shrink = gapShrink();
+        if (shrink <= 0) return 0;
+        if (bg.getCurrent() instanceof InsetDrawable) return Math.round(mPadding.top * shrink);
+        Rect m = imageMargin(bg);
+        return Math.round(Math.min(m.top, m.bottom) * shrink);
+    }
+
+    private static float gapShrink() {
+        return 1 - Math.max(0, Math.min(100, LatinIME.sKeyboardSettings.keyGap)) / 100f;
+    }
+
+    // The clear edge around the key in a theme's key picture, measured once per picture
+    private final java.util.WeakHashMap<Drawable, Rect> mImageMargins = new java.util.WeakHashMap<>();
+
+    /**
+     * The clear edge on each side of a key picture: drawn once off screen at the size of the
+     * keys, where the key itself begins (more than half as opaque as the picture's most
+     * opaque part, so a faint shadow counts as gap). A nine-patch keeps that edge at any size.
+     */
+    private Rect imageMargin(Drawable bg) {
+        Rect m = mImageMargins.get(bg);
+        if (m != null) return m;
+        m = new Rect();
+        int w = mKeyboard != null && mKeyboard.getKeyWidth() > 0 ? mKeyboard.getKeyWidth() : 100;
+        int h = mKeyboard != null && mKeyboard.getKeyHeight() > 0 ? mKeyboard.getKeyHeight() : 100;
+        Rect saved = new Rect(bg.getBounds());
+        try {
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(w, h,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            bg.setBounds(0, 0, w, h);
+            bg.draw(new Canvas(bitmap));
+            int[] px = new int[w * h];
+            bitmap.getPixels(px, 0, w, 0, 0, w, h);
+            bitmap.recycle();
+            // translucent keys (ICS: a faint white over the case) count from their own most
+            // opaque part, not from a fixed alpha
+            int most = 0;
+            for (int p : px) most = Math.max(most, p >>> 24);
+            int edge = most / 2;
+            int left = w, top = h, right = -1, bottom = -1;
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    if ((px[y * w + x] >>> 24) > edge) {
+                        if (x < left) left = x;
+                        if (x > right) right = x;
+                        if (y < top) top = y;
+                        if (y > bottom) bottom = y;
+                    }
+                }
+            }
+            // a key that is all clear, or nearly, has no edge to take in
+            if (right >= left && bottom >= top) {
+                m.set(left, top, w - 1 - right, h - 1 - bottom);
+            }
+        } catch (RuntimeException | OutOfMemoryError e) {
+            // no measure: the picture stays as the theme draws it
+        } finally {
+            bg.setBounds(saved);
+        }
+        mImageMargins.put(bg, m);
+        return m;
     }
 
     /** The key's keycap: its own for Esc, Enter or space when the theme has one. */
@@ -1515,10 +1588,10 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
             if (mBackgroundAlpha != 255) {
                 keyBackground.setAlpha(mBackgroundAlpha);
             }
-            if (yscale == 1.0f && keyBackground.getCurrent() instanceof InsetDrawable
-                    && (gapX() > 0 || gapY() > 0)) {
-                // narrower gaps (setting): the tile reaches into the theme's own gap
-                keyBackground.setBounds(-gapX(), -gapY(), key.width + gapX(), key.height + gapY());
+            if (yscale == 1.0f && (gapX(keyBackground) > 0 || gapY(keyBackground) > 0)) {
+                // narrower gaps (setting): the key reaches into the theme's own gap
+                int gx = gapX(keyBackground), gy = gapY(keyBackground);
+                keyBackground.setBounds(-gx, -gy, key.width + gx, key.height + gy);
             }
             if (yscale == 1.0f) {
                 drawKeyBackground(canvas, keyBackground,
