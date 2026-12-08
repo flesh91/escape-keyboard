@@ -451,6 +451,12 @@
     <string name="clipboard_pin">Закріпити</string>
     <string name="clipboard_unpin">Відкріпити</string>
     <string name="clipboard_edit">Редагувати</string>
+    <string name="clipboard_tab_general">Загальне</string>
+    <string name="clipboard_tab_important">Важливе</string>
+    <string name="clipboard_to_important">У важливе</string>
+    <string name="clipboard_to_general">У загальне</string>
+    <string name="clipboard_important_full">Важливе заповнене (%d записів)</string>
+    <string name="clipboard_important_empty">Записи, які ви тримаєте окремо, наприклад паролі, щоб не вставити їх випадково. Утримуйте запис у «Загальне» і виберіть «У важливе»</string>
     <string name="clipboard_delete">Видалити</string>
     <string name="clipboard_edit_title">Редагувати запис</string>
     <string name="clipboard_save">Зберегти</string>

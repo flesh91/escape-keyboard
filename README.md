@@ -50,6 +50,9 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   "." in address fields offers .com, .ua, .net, .org and more.
 - Clipboard history in a floating window: pin, edit, swipe to delete with undo. Long-press
   Enter to open it; it closes after a paste.
+- Two tabs in it: General, where every copy goes, and Important, for passwords and other
+  texts you keep apart so they aren't pasted by mistake (up to 50, never removed by the size
+  or age settings). Hold an entry to move it there and back.
 - Emoji panel and voice input through the voice keyboard or speech recognition app you pick
   (Automatic by default: the first installed voice keyboard).
 - Gesture typing, off by default: slide a finger across the letters and lift to get the word,
@@ -83,7 +86,7 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   Material in light and dark; Real keycaps (cut from a photo of a real keyboard), Graphite and the
   classic Hacker's Keyboard themes.
 - A theme picker with a preview of each theme. For the themes that have both, choose per theme:
-  Auto (follows the system), light or dark.
+  Auto (follows the system), light or dark, on the card of the theme in use.
 - Optionally, the keys take the colours of [omalauncher](https://github.com/SimonSchubert/omalauncher)'s
   Omarchy theme (its live wallpaper "Omarchy"), changing with it.
 - Theme and look: the gaps between tile keys (Google, Cupertino and the like) and the height

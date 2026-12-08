@@ -631,6 +631,12 @@
     <string name="clipboard_pin">Закрепить</string>
     <string name="clipboard_unpin">Открепить</string>
     <string name="clipboard_edit">Изменить</string>
+    <string name="clipboard_tab_general">Общее</string>
+    <string name="clipboard_tab_important">Важное</string>
+    <string name="clipboard_to_important">В важное</string>
+    <string name="clipboard_to_general">В общее</string>
+    <string name="clipboard_important_full">Важное заполнено (%d записей)</string>
+    <string name="clipboard_important_empty">Записи, которые вы храните отдельно, например пароли, чтобы не вставить их случайно. Удерживайте запись в «Общее» и выберите «В важное»</string>
     <string name="clipboard_delete">Удалить</string>
     <string name="clipboard_edit_title">Изменить запись</string>
     <string name="clipboard_save">Сохранить</string>

@@ -26,6 +26,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridLayout;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -92,6 +93,8 @@ public class ThemePickerActivity extends SettingsActivity {
         private final List<MaterialCardView> mCards = new ArrayList<>();
         private final List<ThemePreviewView> mPreviews = new ArrayList<>();
         private final List<MaterialButtonToggleGroup> mModes = new ArrayList<>();
+        // Over the mode buttons of a theme not in use: its first tap only makes it the one
+        private final List<View> mModeCovers = new ArrayList<>();
         private int mPrimary, mOutline;
         private boolean mRefreshing;
 
@@ -175,8 +178,10 @@ public class ThemePickerActivity extends SettingsActivity {
             name.setPadding(0, gap, 0, 0);
             inner.addView(name);
             MaterialButtonToggleGroup mode = null;
+            View cover = null;
             if (both) {
-                // Auto, light, dark: shown in the card of the theme in use
+                // Auto, light, dark: on every card, so each theme keeps its own choice
+                // and the cards stay the same size
                 mode = new MaterialButtonToggleGroup(ctx);
                 mode.setSingleSelection(true);
                 mode.setSelectionRequired(true);
@@ -195,17 +200,22 @@ public class ThemePickerActivity extends SettingsActivity {
                     mPrefs.edit().putString(KeyboardSwitcher.variantKey(id), v).apply();
                     refresh();
                 });
+                // The buttons with a cover: on a card not in use they look off, and a tap
+                // on them chooses the theme, as a tap anywhere else on the card does
+                FrameLayout box = new FrameLayout(ctx);
+                box.addView(group, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                cover = new View(ctx);
+                cover.setOnClickListener(v -> choose(id));
+                box.addView(cover, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 lp.topMargin = gap;
-                inner.addView(group, lp);
+                inner.addView(box, lp);
             }
             card.addView(inner);
-            card.setOnClickListener(v -> {
-                mPrefs.edit().putString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
-                        String.valueOf(id)).apply();
-                refresh();
-            });
+            card.setOnClickListener(v -> choose(id));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED, GridLayout.TOP),
                     GridLayout.spec(GridLayout.UNDEFINED, 1f));
@@ -215,6 +225,13 @@ public class ThemePickerActivity extends SettingsActivity {
             mCards.add(card);
             mPreviews.add(preview);
             mModes.add(mode);
+            mModeCovers.add(cover);
+        }
+
+        private void choose(int id) {
+            mPrefs.edit().putString(KeyboardSwitcher.PREF_KEYBOARD_LAYOUT,
+                    String.valueOf(id)).apply();
+            refresh();
         }
 
         private static LinearLayout.LayoutParams modeParams(float weight) {
@@ -274,7 +291,9 @@ public class ThemePickerActivity extends SettingsActivity {
                 } else {
                     mPreviews.get(i).setThemes(light, dark);
                 }
-                mode.setVisibility(selected ? View.VISIBLE : View.GONE);
+                // the theme in use takes the choice; the others show theirs, dimmed
+                mode.setAlpha(selected ? 1f : 0.38f);
+                mModeCovers.get(i).setVisibility(selected ? View.GONE : View.VISIBLE);
                 int which = KeyboardSwitcher.VARIANT_LIGHT.equals(v) ? 1
                         : KeyboardSwitcher.VARIANT_DARK.equals(v) ? 2 : 0;
                 mode.check(mode.getChildAt(which).getId());

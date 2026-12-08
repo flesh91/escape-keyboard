@@ -41,6 +41,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +68,9 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
     private PopupWindow mPopup;
     private LinearLayout mList;
     private TextView mTitle;
+    // Two lists: the general one and the important one (ClipboardHistory)
+    private boolean mImportant;
+    private TextView mTabGeneral, mTabImportant;
     private Context mCtx;
     private int mTextColor, mSecondaryColor, mPinnedColor, mKeyColor, mBarTextColor;
     private float mKeyRadius;
@@ -85,6 +89,8 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
     private final Runnable mAgeTick = this::updateAges;
 
     private static final String PREF_POSITION = "clipboard_window_";
+    /** The list the window shows: it opens on the one used last. */
+    private static final String PREF_IMPORTANT_TAB = "clipboard_window_important";
 
     private static final Pattern CODE = Pattern.compile("\\d{4,8}");
     private static final Pattern DATE = Pattern.compile("\\d{1,4}([-/])\\d{1,2}\\1\\d{1,4}");
@@ -144,6 +150,7 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
         mPopup = null;
         mList = null;
         mTitle = null;
+        mTabGeneral = mTabImportant = null;
         mAges.clear();
         mHistory.setListener(null);
     }
@@ -224,6 +231,22 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
                 ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, (int) (52 * d)));
+
+        // "General" and "Important", as two keys on the case; the chosen one is lit
+        mImportant = PreferenceManager.getDefaultSharedPreferences(mIme)
+                .getBoolean(PREF_IMPORTANT_TAB, false);
+        LinearLayout tabs = new LinearLayout(mCtx);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setPadding((int) (6 * d), 0, (int) (6 * d), (int) (6 * d));
+        mTabGeneral = tab(R.string.clipboard_tab_general, false, d);
+        mTabImportant = tab(R.string.clipboard_tab_important, true, d);
+        LinearLayout.LayoutParams tabParams = new LinearLayout.LayoutParams(0, (int) (36 * d), 1f);
+        tabParams.setMarginEnd((int) (5 * d));
+        tabs.addView(mTabGeneral, tabParams);
+        tabs.addView(mTabImportant, new LinearLayout.LayoutParams(0, (int) (36 * d), 1f));
+        styleTabs();
+        root.addView(tabs, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(mCtx);
         // room at the end to scroll the last entry clear of the corner grips
@@ -309,7 +332,7 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
         mDefaultHeight = mHeight = height;
         // The smallest size leaves room for the bar's buttons and the count at its widest
         clear.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        int max = mHistory.maxSize();
+        int max = Math.max(mHistory.maxSize(), ClipboardHistory.IMPORTANT_MAX);
         int barWidth = 2 * rim + bar.getPaddingLeft() + bar.getPaddingRight()
                 + clear.getMeasuredWidth() + (int) (48 * d)
                 + mTitle.getPaddingLeft() + mTitle.getPaddingRight() + (int) Math.ceil(
@@ -479,11 +502,11 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
         mAges.clear();
         showCount();
         float d = mIme.getResources().getDisplayMetrics().density;
-        List<ClipboardHistory.Entry> entries = mHistory.entries();
+        List<ClipboardHistory.Entry> entries = mHistory.entries(mImportant);
         if (entries.isEmpty()) {
             TextView empty = new TextView(mCtx);
-            empty.setText(ClipboardHistory.isEnabled(mIme)
-                    ? R.string.clipboard_empty : R.string.clipboard_off);
+            empty.setText(!ClipboardHistory.isEnabled(mIme) ? R.string.clipboard_off
+                    : mImportant ? R.string.clipboard_important_empty : R.string.clipboard_empty);
             empty.setTextColor(mBarTextColor);
             empty.setTextSize(14);
             empty.setGravity(Gravity.CENTER);
@@ -569,8 +592,9 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
      */
     private void showCount() {
         if (mTitle == null) return;
-        int count = mHistory.unpinnedCount();
-        int max = mHistory.maxSize();
+        // the important list: all its entries, of the most it holds
+        int count = mImportant ? mHistory.importantCount() : mHistory.unpinnedCount();
+        int max = mImportant ? ClipboardHistory.IMPORTANT_MAX : mHistory.maxSize();
         mTitle.setText(mIme.getString(R.string.clipboard_count, count, max));
         mTitle.setContentDescription(mIme.getString(R.string.clipboard_title_count, count, max));
     }
@@ -642,45 +666,134 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
         return 0;
     }
 
-    /** Pin / Edit / Delete under a held entry, inside this window (no focusable menu). */
+    /**
+     * Pin / Edit / Delete and the move to the other list under a held entry, inside this
+     * window (no focusable menu).
+     */
     private View actions(ClipboardHistory.Entry entry, float d) {
         final long id = entry.id;
         LinearLayout strip = new LinearLayout(mCtx);
         strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setPadding((int) (8 * d), 0, (int) (8 * d), (int) (6 * d));
+        strip.setPadding((int) (4 * d), 0, (int) (4 * d), (int) (6 * d));
+        int height = (int) (52 * d);
         strip.addView(action(R.drawable.ic_push_pin,
                 entry.pinned ? R.string.clipboard_unpin : R.string.clipboard_pin, d, v -> {
                     mExpandedId = -1;
                     mHistory.togglePin(id);
-                }), new LinearLayout.LayoutParams(0, (int) (40 * d), 1f));
+                }), new LinearLayout.LayoutParams(0, height, 1f));
         strip.addView(action(R.drawable.ic_edit, R.string.clipboard_edit, d, v -> {
             dismiss();
             mIme.editClipboardEntry(id);
-        }), new LinearLayout.LayoutParams(0, (int) (40 * d), 1f));
+        }), new LinearLayout.LayoutParams(0, height, 1f));
         strip.addView(action(R.drawable.ic_delete, R.string.clipboard_delete, d, v -> delete(id)),
-                new LinearLayout.LayoutParams(0, (int) (40 * d), 1f));
+                new LinearLayout.LayoutParams(0, height, 1f));
+        final boolean toImportant = !entry.important;
+        strip.addView(action(toImportant ? R.drawable.ic_star : R.drawable.ic_star_border,
+                toImportant ? R.string.clipboard_to_important : R.string.clipboard_to_general, d, v -> {
+                    mExpandedId = -1;
+                    if (!mHistory.setImportant(id, toImportant)) {
+                        Toast.makeText(mIme, mIme.getString(R.string.clipboard_important_full,
+                                ClipboardHistory.IMPORTANT_MAX), Toast.LENGTH_SHORT).show();
+                        refresh();
+                    }
+                }), new LinearLayout.LayoutParams(0, height, 1f));
+        // One size for the four names, as large as lets each fit its button; in a window too
+        // narrow even for the smallest, only the icons (TalkBack still reads the names)
+        strip.addOnLayoutChangeListener((v, l, t, rgt, b, ol, ot, or, ob) -> {
+            if (rgt - l == or - ol) return;
+            strip.post(() -> fitActionLabels(strip));
+        });
         return strip;
     }
 
+    private void fitActionLabels(LinearLayout strip) {
+        float d = mIme.getResources().getDisplayMetrics().density;
+        float sp = mIme.getResources().getDisplayMetrics().scaledDensity;
+        android.graphics.Paint paint = new android.graphics.Paint();
+        float size = 0;
+        for (float s = 12; s >= 9 && size == 0; s -= 0.5f) {
+            paint.setTextSize(s * sp);
+            boolean fits = true;
+            for (int i = 0; i < strip.getChildCount() && fits; i++) {
+                ViewGroup button = (ViewGroup) strip.getChildAt(i);
+                TextView label = (TextView) button.getChildAt(1);
+                paint.setTypeface(label.getTypeface());
+                fits = paint.measureText(label.getText().toString()) <= button.getWidth() - 4 * d;
+            }
+            if (fits) size = s;
+        }
+        for (int i = 0; i < strip.getChildCount(); i++) {
+            TextView label = (TextView) ((ViewGroup) strip.getChildAt(i)).getChildAt(1);
+            int visibility = size > 0 ? View.VISIBLE : View.GONE;
+            if (label.getVisibility() != visibility) label.setVisibility(visibility);
+            if (size > 0 && label.getTextSize() != size * sp) {
+                label.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+            }
+        }
+    }
+
+    /** An action: its icon over its name, the name on one line, smaller where room is short. */
     private View action(int icon, int label, float d, View.OnClickListener onClick) {
         LinearLayout button = new LinearLayout(mCtx);
-        button.setOrientation(LinearLayout.HORIZONTAL);
+        button.setOrientation(LinearLayout.VERTICAL);
         button.setGravity(Gravity.CENTER);
         button.setBackgroundResource(attrResource(android.R.attr.selectableItemBackground));
         ImageView image = new ImageView(mCtx);
         image.setImageResource(icon);
         image.setColorFilter(mTextColor, PorterDuff.Mode.SRC_IN);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (18 * d), (int) (18 * d));
-        lp.setMarginEnd((int) (6 * d));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (20 * d), (int) (20 * d));
+        lp.bottomMargin = (int) (3 * d);
         button.addView(image, lp);
         TextView text = new TextView(mCtx);
         text.setText(label);
         text.setTextColor(mTextColor);
-        text.setTextSize(13);
-        button.addView(text);
+        text.setMaxLines(1);
+        text.setGravity(Gravity.CENTER);
+        text.setIncludeFontPadding(false);
+        text.setTextSize(12);  // fitActionLabels makes it smaller where the room is short
+        button.setContentDescription(text.getText());
+        button.addView(text, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         button.setOnClickListener(onClick);
         button.setOnTouchListener(mIme.feedbackOnTouch(0));
         return button;
+    }
+
+    private TextView tab(int label, boolean important, float d) {
+        TextView tab = new TextView(mCtx);
+        tab.setText(label);
+        tab.setTextSize(14);
+        tab.setTypeface(Typeface.DEFAULT_BOLD);
+        tab.setSingleLine(true);
+        tab.setEllipsize(TextUtils.TruncateAt.END);
+        tab.setGravity(Gravity.CENTER);
+        tab.setPadding((int) (8 * d), 0, (int) (8 * d), 0);
+        tab.setOnTouchListener(mIme.feedbackOnTouch(0));
+        tab.setOnClickListener(v -> {
+            if (mImportant == important) return;
+            mImportant = important;
+            mExpandedId = -1;
+            PreferenceManager.getDefaultSharedPreferences(mIme).edit()
+                    .putBoolean(PREF_IMPORTANT_TAB, important).apply();
+            styleTabs();
+            refresh();
+        });
+        return tab;
+    }
+
+    /** The chosen list's tab as a key, the other as plain text on the case. */
+    private void styleTabs() {
+        if (mTabGeneral == null) return;
+        for (TextView tab : new TextView[] {mTabGeneral, mTabImportant}) {
+            boolean chosen = (tab == mTabImportant) == mImportant;
+            tab.setSelected(chosen);
+            tab.setTextColor(chosen ? mTextColor : mSecondaryColor);
+            if (chosen) {
+                tab.setBackground(roundRect(mKeyColor, mKeyRadius));
+            } else {
+                tab.setBackgroundResource(attrResource(android.R.attr.selectableItemBackground));
+            }
+        }
     }
 
     private void delete(long id) {
@@ -693,7 +806,7 @@ final class ClipboardWindow implements ClipboardHistory.Listener {
     /** "Clear": the unpinned entries go, and can be put back for a few seconds. */
     private void clear() {
         mExpandedId = -1;
-        List<ClipboardHistory.Entry> removed = mHistory.clearUnpinned();
+        List<ClipboardHistory.Entry> removed = mHistory.clearUnpinned(mImportant);
         if (removed.isEmpty()) return;
         offerUndo(mIme.getString(R.string.clipboard_cleared, removed.size()),
                 () -> mHistory.restoreAll(removed));

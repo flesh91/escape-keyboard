@@ -815,6 +815,12 @@
     <string name="clipboard_pin">Pin</string>
     <string name="clipboard_unpin">Unpin</string>
     <string name="clipboard_edit">Edit</string>
+    <string name="clipboard_tab_general">General</string>
+    <string name="clipboard_tab_important">Important</string>
+    <string name="clipboard_to_important">To important</string>
+    <string name="clipboard_to_general">To general</string>
+    <string name="clipboard_important_full">The important list is full (%d entries)</string>
+    <string name="clipboard_important_empty">Entries you keep apart, such as passwords, so they aren\'t pasted by mistake. Hold an entry in General and choose "To important"</string>
     <string name="clipboard_delete">Delete</string>
     <string name="clipboard_edit_title">Edit entry</string>
     <string name="clipboard_save">Save</string>

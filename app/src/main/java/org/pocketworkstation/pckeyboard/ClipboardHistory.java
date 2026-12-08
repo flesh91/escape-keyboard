@@ -42,6 +42,9 @@ import java.util.List;
 
 /**
  * Texts copied while Escape Keyboard is the active keyboard: newest first, pinned ones on top.
+ * Two lists: the general one every copy goes to, and the important one the user moves
+ * entries to (passwords and the like, kept apart so they aren't pasted by mistake). The
+ * important ones are never dropped by the size or age settings; there can be IMPORTANT_MAX.
  * Kept in the app's no-backup storage, so it never leaves the device; copies an app marks
  * as sensitive (passwords) are not kept.
  */
@@ -56,11 +59,14 @@ final class ClipboardHistory {
     static final String DEFAULT_EXPIRY = "0";
     /** Longer texts are not kept: the window shows a few lines anyway. */
     private static final int MAX_TEXT_LENGTH = 20000;
+    /** How many entries the important list holds. */
+    static final int IMPORTANT_MAX = 50;
 
     static final class Entry {
         final long id;
         String text;
         boolean pinned;
+        boolean important;
         long time;
 
         Entry(long id, String text, boolean pinned, long time) {
@@ -68,6 +74,11 @@ final class ClipboardHistory {
             this.text = text;
             this.pinned = pinned;
             this.time = time;
+        }
+
+        /** Counted by the size setting, dropped by it and by the age setting. */
+        boolean trimmable() {
+            return !pinned && !important;
         }
     }
 
@@ -185,9 +196,10 @@ final class ClipboardHistory {
         changed();
     }
 
-    /** Pinned entries first, then the newest. */
-    synchronized List<Entry> entries() {
-        List<Entry> list = new ArrayList<>(mEntries);
+    /** The general or the important list: pinned entries first, then the newest. */
+    synchronized List<Entry> entries(boolean important) {
+        List<Entry> list = new ArrayList<>();
+        for (Entry e : mEntries) if (e.important == important) list.add(e);
         Collections.sort(list, (a, b) -> a.pinned != b.pinned ? (a.pinned ? -1 : 1)
                 : Long.compare(b.time, a.time));
         return list;
@@ -204,6 +216,26 @@ final class ClipboardHistory {
         e.pinned = !e.pinned;
         trim();
         changed();
+    }
+
+    /**
+     * Moves an entry to the important list or back to the general one. False when the
+     * important list is full.
+     */
+    synchronized boolean setImportant(long id, boolean important) {
+        Entry e = find(id);
+        if (e == null || e.important == important) return e != null;
+        if (important && importantCount() >= IMPORTANT_MAX) return false;
+        e.important = important;
+        trim();
+        changed();
+        return true;
+    }
+
+    synchronized int importantCount() {
+        int n = 0;
+        for (Entry e : mEntries) if (e.important) n++;
+        return n;
     }
 
     /** Removes an entry and returns it (for undo), or null. */
@@ -229,12 +261,15 @@ final class ClipboardHistory {
         changed();
     }
 
-    /** Removes everything but the pinned entries and returns what it removed (for undo). */
-    synchronized List<Entry> clearUnpinned() {
+    /**
+     * Removes the unpinned entries of the general or the important list and returns what it
+     * removed (for undo).
+     */
+    synchronized List<Entry> clearUnpinned(boolean important) {
         List<Entry> keep = new ArrayList<>();
         List<Entry> removed = new ArrayList<>();
         for (Entry e : mEntries) {
-            if (e.pinned) keep.add(e);
+            if (e.pinned || e.important != important) keep.add(e);
             else removed.add(e);
         }
         mEntries.clear();
@@ -267,10 +302,10 @@ final class ClipboardHistory {
         changed();
     }
 
-    /** The entries the size setting counts: the unpinned ones. */
+    /** The entries the size setting counts: the unpinned general ones. */
     synchronized int unpinnedCount() {
         int n = 0;
-        for (Entry e : mEntries) if (!e.pinned) n++;
+        for (Entry e : mEntries) if (e.trimmable()) n++;
         return n;
     }
 
@@ -307,7 +342,7 @@ final class ClipboardHistory {
         boolean removed = false;
         for (Iterator<Entry> it = mEntries.iterator(); it.hasNext(); ) {
             Entry e = it.next();
-            if (!e.pinned && e.time < oldest) {
+            if (e.trimmable() && e.time < oldest) {
                 it.remove();
                 removed = true;
             }
@@ -323,7 +358,7 @@ final class ClipboardHistory {
             int unpinned = 0;
             Entry oldest = null;
             for (Entry e : mEntries) {
-                if (e.pinned) continue;
+                if (!e.trimmable()) continue;
                 unpinned++;
                 if (oldest == null || e.time < oldest.time) oldest = e;
             }
@@ -350,8 +385,10 @@ final class ClipboardHistory {
             JSONArray array = new JSONArray(new String(data, 0, got, StandardCharsets.UTF_8));
             for (int i = 0; i < array.length(); i++) {
                 JSONObject o = array.getJSONObject(i);
-                mEntries.add(new Entry(mNextId++, o.getString("text"), o.optBoolean("pinned"),
-                        o.optLong("time")));
+                Entry e = new Entry(mNextId++, o.getString("text"), o.optBoolean("pinned"),
+                        o.optLong("time"));
+                e.important = o.optBoolean("important");
+                mEntries.add(e);
             }
             if (dropExpired()) save();
         } catch (java.io.FileNotFoundException e) {
@@ -367,8 +404,10 @@ final class ClipboardHistory {
         try {
             JSONArray array = new JSONArray();
             for (Entry e : mEntries) {
-                array.put(new JSONObject().put("text", e.text).put("pinned", e.pinned)
-                        .put("time", e.time));
+                JSONObject o = new JSONObject().put("text", e.text).put("pinned", e.pinned)
+                        .put("time", e.time);
+                if (e.important) o.put("important", true);
+                array.put(o);
             }
             out = mFile.startWrite();
             out.write(array.toString().getBytes(StandardCharsets.UTF_8));
