@@ -1,6 +1,7 @@
 /*
 **
 ** Copyright 2009, The Android Open Source Project
+** Modifications Copyright (C) 2026 Yaroslav Bezzubets
 **
 ** Licensed under the Apache License, Version 2.0 (the "License");
 ** you may not use this file except in compliance with the License.
@@ -120,6 +121,19 @@ static jboolean latinime_BinaryDictionary_isValidWord
     return result;
 }
 
+static jint latinime_BinaryDictionary_getWordFrequency
+        (JNIEnv *env, jobject object, jlong dict, jcharArray wordArray, jint wordLength)
+{
+    Dictionary *dictionary = (Dictionary*) dict;
+    if (dictionary == NULL) return -1;
+
+    jchar *word = env->GetCharArrayElements(wordArray, NULL);
+    jint result = dictionary->getWordFrequency((unsigned short*) word, wordLength);
+    env->ReleaseCharArrayElements(wordArray, word, JNI_ABORT);
+
+    return result;
+}
+
 static void latinime_BinaryDictionary_close
         (JNIEnv *env, jobject object, jlong dict)
 {
@@ -135,6 +149,7 @@ static JNINativeMethod gMethods[] = {
     {"closeNative",          "(J)V",            (void*)latinime_BinaryDictionary_close},
     {"getSuggestionsNative", "(J[II[C[IIIII[II)I",  (void*)latinime_BinaryDictionary_getSuggestions},
     {"isValidWordNative",    "(J[CI)Z",         (void*)latinime_BinaryDictionary_isValidWord},
+    {"getWordFrequencyNative", "(J[CI)I",       (void*)latinime_BinaryDictionary_getWordFrequency},
     {"getBigramsNative",    "(J[CI[II[C[IIII)I",         (void*)latinime_BinaryDictionary_getBigrams}
 };
 

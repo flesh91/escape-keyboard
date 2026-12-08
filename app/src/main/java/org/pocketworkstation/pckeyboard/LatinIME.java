@@ -241,8 +241,9 @@ public class LatinIME extends InputMethodService implements
     private boolean mJustAddedAutoSpace;
     private boolean mAutoCorrectEnabled;
     private boolean mReCorrectionEnabled;
-    // Bigram Suggestion is disabled in this version.
-    private final boolean mBigramSuggestionEnabled = false;
+    // Pairs of words: the previous word's likely followers, from the main dictionary (uk, ru,
+    // en) and the pairs the user typed, rank the suggestions
+    private final boolean mBigramSuggestionEnabled = true;
     private boolean mAutoCorrectOn;
     // TODO move this state variable outside LatinIME
     private boolean mModCtrl;
@@ -4566,6 +4567,17 @@ public class LatinIME extends InputMethodService implements
                     }
                 }
             } else {
+                // A correction undone with Backspace and the same separator typed again: the
+                // word was meant ("нп", not "на"), so it is not corrected next time
+                if (mAutoCorrectOn && mJustRevertedSeparator != null
+                        && mJustRevertedSeparator.length() > 0
+                        && mJustRevertedSeparator.charAt(0) == primaryCode && mSuggest != null) {
+                    if (mHandler.hasMessages(MSG_UPDATE_SUGGESTIONS)) {
+                        mHandler.removeMessages(MSG_UPDATE_SUGGESTIONS);
+                        updateSuggestions();
+                    }
+                    if (mSuggest.isLikelyTypoOfAWord(mComposing)) learnKeptWord(mComposing);
+                }
                 commitTyped(ic, true);
             }
         }
@@ -4765,6 +4777,11 @@ public class LatinIME extends InputMethodService implements
         boolean typedWordValid = mSuggest.isValidWord(typedWord)
                 || (preferCapitalization() && mSuggest.isValidWord(typedWord
                         .toString().toLowerCase()));
+        // A rare word far less likely than the first suggestion ("нп" for "на") gets corrected
+        // like any typo
+        if (typedWordValid && mSuggest.isLikelyTypoOfAWord(typedWord)) {
+            typedWordValid = false;
+        }
         if (mCorrectionMode == Suggest.CORRECTION_FULL
                 || mCorrectionMode == Suggest.CORRECTION_FULL_BIGRAM) {
             correctionAvailable |= typedWordValid;
@@ -4870,6 +4887,11 @@ public class LatinIME extends InputMethodService implements
         suppressAutospace=pickSuggestion(suggestion, correcting);
         // Add the word to the auto dictionary if it's not a known word
         if (index == 0 || gesture) {
+            // The typed word picked over the correction the space would make ("нп", not "на")
+            if (index == 0 && !gesture && mSuggest != null
+                    && mSuggest.isLikelyTypoOfAWord(suggestion)) {
+                learnKeptWord(suggestion);
+            }
             addToDictionaries(suggestion, AutoDictionary.FREQUENCY_FOR_PICKED);
         } else {
             addToBigramDictionary(suggestion, 1);
@@ -5101,6 +5123,17 @@ public class LatinIME extends InputMethodService implements
 
     private void addToDictionaries(CharSequence suggestion, int frequencyDelta) {
         checkAddToDictionary(suggestion, frequencyDelta, false);
+    }
+
+    /**
+     * A word the user kept against the correction Suggest.isLikelyTypoOfAWord() makes: into the
+     * learned words at once, so the space leaves it alone from now on. Not when learning is off
+     * or the field is private.
+     */
+    private void learnKeptWord(CharSequence word) {
+        if (word == null || word.length() < 2 || mAutoDictionary == null) return;
+        if (!mLearnNewWords || isIncognito()) return;
+        mAutoDictionary.addWord(word.toString(), AutoDictionary.FREQUENCY_FOR_KEPT);
     }
 
     private void addToBigramDictionary(CharSequence suggestion,

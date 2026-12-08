@@ -8,6 +8,7 @@ import wordfreq as wf
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import makedict
+from wordrules import BLOCK_SUBSTR, BLOCK_RE, blocked, deletions, one_edit_apart
 
 LANGS = {
     # language: (letters, how many of the most frequent words, one-letter words that exist)
@@ -27,25 +28,6 @@ OTHER_LANG = {"uk": ("ru", 1.0), "ru": ("uk", 1.5)}
 
 ZIPF_TOP = 7.5
 
-# Words kept valid (never autocorrected away) but never suggested
-# Stems that are safe to look for anywhere in a word ("хуй" is not: рахуйте, "ёб": учёба)
-BLOCK_SUBSTR = {
-    "uk": ["пизд", "пізд", "залуп", "підор", "підар", "шльондр", "шлюх", "гандон", "гондон",
-           "мудак", "мудил", "дроч", "йоба", "долбо"],
-    "ru": ["пизд", "залуп", "пидор", "пидар", "пидр", "шлюх", "гандон", "гондон", "мудак",
-           "мудил", "дроч", "долбо"],
-    "en": ["fuck", "shit", "nigg", "fagg", "motherf", "asshole", "bitch", "whore", "slut",
-           "dickhead", "cocksuck", "porn"],
-}
-# Stems at the start of a word, after a verb prefix at most
-BLOCK_RE = {
-    "uk": re.compile(r"^((на|по|за|від|до|ні|не|о|ох|при|роз|ви|у|під|недо)?(ху[йєїяюеи]|[еєї]б)"
-                     r"|бля($|д|т)|сук[аиуо]$|сукою$|сучк[аиуо]?$|сучкою$|сучар)"),
-    "ru": re.compile(r"^((на|по|за|от|отъ|до|ни|не|о|ох|при|раз|разъ|вы|у|под|подъ|съ|въ|недо)?"
-                     r"(ху[йеёяюи]|[её]б)|бля($|д|т)|сук[аиуео]$|сукой$|сучк[аиуе]?$|сучкой$|сучар)"),
-    "en": re.compile(r"^(fag|fags|dick|dicks|cock|cocks|pussy|pussies|tits|cunts?|cunty|twats?"
-                     r"|wank|wanks|wanker|wankers|wanking|retard|retards|retarded)$"),
-}
 # Solid spellings of hyphenated words (чтото for что-то) are common in the data: the
 # dictionary gets the hyphenated word instead, offered as a completion
 HYPHENATE = {
@@ -96,27 +78,6 @@ EN_CAPITALS = ("i i'm i'll i've i'd monday tuesday wednesday thursday friday sat
                "january february april june july august september october november december "
                "english american british european christmas easter").split()
 
-def blocked(lang, w):
-    return any(s in w for s in BLOCK_SUBSTR[lang]) or bool(BLOCK_RE[lang].search(w))
-
-
-def deletions(w):
-    return {w[:i] + w[i + 1:] for i in range(len(w))}
-
-
-def one_edit_apart(a, b):
-    """True if b is a, give or take one letter (added, dropped, changed, or two swapped)."""
-    if a == b or abs(len(a) - len(b)) > 1:
-        return False
-    if len(a) == len(b):
-        diff = [i for i in range(len(a)) if a[i] != b[i]]
-        return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1
-                                  and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
-    if len(a) > len(b):
-        a, b = b, a
-    return a in deletions(b)
-
-
 def typo_filter(lang, top):
     """The rare words of `top` (past TYPO_FREE_TOP) that look like typos of frequent ones:
     one letter away, or the same letters in another order (пожайлуста)."""
@@ -146,7 +107,17 @@ def words_for(lang):
     top = wf.top_n_list(lang, count, wordlist="large")
     typos = typo_filter(lang, top)
     zmin = wf.zipf_frequency(top[-1], lang, wordlist="large")
-    bare = {w.replace("'", "") for w in top if "'" in w} - KEEP_BARE.get(lang, set())
+    # A spelling without the apostrophe (dont) goes only when the apostrophe word is at least
+    # as frequent: the data also has junk like i's, wa's, you'r, in' and possessives like
+    # year's, which must not take is, was, your, in, years with them
+    zipf_top = {w: wf.zipf_frequency(w, lang, wordlist="large") for w in top}
+    best_apostrophe = {}
+    for w in top:
+        if "'" in w:
+            b = w.replace("'", "")
+            best_apostrophe[b] = max(best_apostrophe.get(b, 0.0), zipf_top[w])
+    bare = {b for b, z in best_apostrophe.items()
+            if b in zipf_top and z >= zipf_top[b]} - KEEP_BARE.get(lang, set())
     out, mixed, swear = [], 0, 0
     for w in top:
         if not set(w) <= allowed or not w[0].isalpha() or not w[-1].isalpha() or w.count("'") > 1:

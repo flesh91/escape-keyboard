@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Modifications Copyright (C) 2026 Yaroslav Bezzubets
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -117,6 +118,7 @@ public class BinaryDictionary extends Dictionary {
             int fullWordMultiplier, int dictSize);
     private native void closeNative(long dict);
     private native boolean isValidWordNative(long nativeData, char[] word, int wordLength);
+    private native int getWordFrequencyNative(long nativeData, char[] word, int wordLength);
     private native int getSuggestionsNative(long dict, int[] inputCodes, int codesSize,
             char[] outputChars, int[] frequencies, int maxWordLength, int maxWords,
             int maxAlternatives, int skipPos, int[] nextLettersFrequencies, int nextLettersSize);
@@ -265,6 +267,16 @@ public class BinaryDictionary extends Dictionary {
         if (word == null || mNativeDict == 0) return false;
         char[] chars = word.toString().toCharArray();
         return isValidWordNative(mNativeDict, chars, chars.length);
+    }
+
+    /**
+     * The word's frequency in this dictionary, 0..255 (linear in log frequency, about 45 steps
+     * per tenfold), or -1 if it does not have the word.
+     */
+    public int getWordFrequency(CharSequence word) {
+        if (word == null || word.length() == 0 || mNativeDict == 0) return -1;
+        char[] chars = word.toString().toCharArray();
+        return getWordFrequencyNative(mNativeDict, chars, chars.length);
     }
 
     public int getSize() {

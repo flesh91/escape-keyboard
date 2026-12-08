@@ -48,7 +48,8 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
 
 **Typing**
 - Built-in dictionaries for Ukrainian, Russian and English: suggestions and
-  autocorrection.
+  autocorrection. It fixes a neighbouring key, a missed, extra or doubled letter and two
+  swapped letters, and weighs the words by the one before.
 - Optional, off by default: web addresses, emails and paths (github.com, me@mail.ua,
   ~/src) are left as typed instead of being split and autocorrected, and a long press on
   "." in address fields offers .com, .ua, .net, .org and more.
@@ -190,4 +191,6 @@ Android Open Source Project keyboard. [NOTICE](NOTICE) lists the retained
 copyright notices and third-party components.
 
 The dictionaries are built from [wordfreq](https://github.com/rspeer/wordfreq)
-data by Robyn Speer, licensed under CC BY-SA 4.0.
+data by Robyn Speer, licensed under CC BY-SA 4.0, with word pairs and words counted in the
+[Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de) (CC BY) and
+[Tatoeba](https://tatoeba.org) (CC BY 2.0 FR).

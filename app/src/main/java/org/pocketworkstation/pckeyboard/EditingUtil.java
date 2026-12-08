@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2009 Google Inc.
+ * Modifications Copyright (C) 2026 Yaroslav Bezzubets
  * 
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -32,7 +33,9 @@ public class EditingUtil {
     /**
      * Number of characters we want to look back in order to identify the previous word
      */
-    private static final int LOOKBACK_CHARACTER_NUM = 15;
+    // Enough for the previous word and the one being typed: 15 cut previous words of more than
+    // 13 letters (відповідальності), which then had no pairs
+    private static final int LOOKBACK_CHARACTER_NUM = 64;
 
     // Cache Method pointers
     private static boolean sMethodsInitialized;

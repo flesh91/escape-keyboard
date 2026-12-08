@@ -41,6 +41,8 @@ Dictionary::Dictionary(void *dict, int typedLetterMultiplier, int fullWordMultip
     mTypedLetterMultiplier = typedLetterMultiplier;
     mFullWordMultiplier = fullWordMultiplier;
     mDictSize = size;
+    mStructuralEdits = true;
+    mEditPenalty = 2;
     getVersionNumber();
 }
 
@@ -66,9 +68,9 @@ int Dictionary::getSuggestions(int *codes, int codesSize, unsigned short *outWor
     mNextLettersSize = nextLettersSize;
 
     if (checkIfDictVersionIsLatest()) {
-        getWordsRec(DICTIONARY_HEADER_SIZE, 0, mInputLength * 3, false, 1, 0, 0);
+        getWordsRec(DICTIONARY_HEADER_SIZE, 0, mInputLength * 3, false, 1, 0, 0, 0);
     } else {
-        getWordsRec(0, 0, mInputLength * 3, false, 1, 0, 0);
+        getWordsRec(0, 0, mInputLength * 3, false, 1, 0, 0, 0);
     }
 
     // Get the word count
@@ -184,6 +186,19 @@ Dictionary::addWord(unsigned short *word, int length, int frequency)
         LOGI("Found word = %s, freq = %d : \n", s, frequency);
     }
 
+    // The same word found again (along another path, with an edit, in a later skip pass):
+    // only its best score counts
+    for (int i = 0; i < mMaxWords && mFrequencies[i] > 0; i++) {
+        unsigned short *w = mOutputChars + i * mMaxWordLength;
+        if (wideStrLen(w) != length || memcmp(w, word, length * sizeof(short)) != 0) continue;
+        if (mFrequencies[i] >= frequency) return false;
+        memmove(mFrequencies + i, mFrequencies + i + 1, (mMaxWords - i - 1) * sizeof(int));
+        mFrequencies[mMaxWords - 1] = 0;
+        memmove(w, w + mMaxWordLength, (mMaxWords - i - 1) * mMaxWordLength * sizeof(short));
+        memset(mOutputChars + (mMaxWords - 1) * mMaxWordLength, 0, mMaxWordLength * sizeof(short));
+        break;
+    }
+
     // Find the right insertion point
     int insertAt = 0;
     while (insertAt < mMaxWords) {
@@ -288,8 +303,22 @@ static char QUOTE = '\'';
 static char HYPHEN = '-';
 
 void
+Dictionary::addCandidate(int length, int frequency, int edits)
+{
+    if (edits > 0) {
+        // Swapping two equal letters gives back the typed word itself
+        if (sameAsTyped(mWord, length)) return;
+        frequency /= mEditPenalty;
+    }
+    if (frequency > 0) addWord(mWord, length, frequency);
+}
+
+// Besides typing a neighbouring key (the codes' alternatives), the search allows one
+// structural edit per word (edits counts them): a letter the user missed, an extra letter
+// (a doubled one too) or two neighbouring letters swapped.
+void
 Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int snr, int inputIndex,
-                        int diffs)
+                        int diffs, int edits)
 {
     // Optimization: Prune out words that are too long compared to how much was typed.
     if (depth > maxDepth) {
@@ -298,12 +327,20 @@ Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int s
     if (diffs > mMaxEditDistance) {
         return;
     }
+    const int groupPos = pos;
     int count = getCount(&pos);
     int *currentChars = NULL;
     if (mInputLength <= inputIndex) {
         completion = true;
     } else {
         currentChars = mInputCodes + (inputIndex * mMaxAlternatives);
+    }
+    const bool canEdit = mStructuralEdits && !completion && edits == 0 && mSkipPos < 0;
+
+    // An extra typed letter: this same group, matched against the next typed letter (an
+    // extra last letter is taken at the word's own node, below)
+    if (canEdit && inputIndex + 1 < mInputLength) {
+        getWordsRec(groupPos, depth, maxDepth, false, snr, inputIndex + 1, diffs, 1);
     }
 
     for (int i = 0; i < count; i++) {
@@ -322,21 +359,22 @@ Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int s
         if (completion) {
             mWord[depth] = c;
             if (terminal) {
-                addWord(mWord, depth + 1, freq * snr);
-                if (depth >= mInputLength && mSkipPos < 0) {
+                addCandidate(depth + 1, freq * snr, edits);
+                if (depth >= mInputLength && mSkipPos < 0 && edits == 0) {
                     registerNextLetter(mWord[mInputLength]);
                 }
             }
             if (childrenAddress != 0) {
                 getWordsRec(childrenAddress, depth + 1, maxDepth,
-                            completion, snr, inputIndex, diffs);
+                            completion, snr, inputIndex, diffs, edits);
             }
         } else if ((c == QUOTE && currentChars[0] != QUOTE)
                 || (c == HYPHEN && currentChars[0] != HYPHEN) || mSkipPos == depth) {
             // Skip the ' or - or other letter and continue deeper
             mWord[depth] = c;
             if (childrenAddress != 0) {
-                getWordsRec(childrenAddress, depth + 1, maxDepth, false, snr, inputIndex, diffs);
+                getWordsRec(childrenAddress, depth + 1, maxDepth, false, snr, inputIndex, diffs,
+                            edits);
             }
         } else {
             int j = 0;
@@ -350,22 +388,75 @@ Dictionary::getWordsRec(int pos, int depth, int maxDepth, bool completion, int s
                                 !sameAsTyped(mWord, depth + 1)) {
                                 int finalFreq = freq * snr * addedWeight;
                                 if (mSkipPos < 0) finalFreq *= mFullWordMultiplier;
-                                addWord(mWord, depth + 1, finalFreq);
+                                addCandidate(depth + 1, finalFreq, edits);
                             }
                         }
                         if (childrenAddress != 0) {
                             getWordsRec(childrenAddress, depth + 1,
                                     maxDepth, true, snr * addedWeight, inputIndex + 1,
-                                    diffs + (j > 0));
+                                    diffs + (j > 0), edits);
                         }
-                    } else if (childrenAddress != 0) {
-                        getWordsRec(childrenAddress, depth + 1, maxDepth,
-                                false, snr * addedWeight, inputIndex + 1, diffs + (j > 0));
+                    } else {
+                        // One typed letter left over after a whole word: an extra last letter
+                        if (terminal && canEdit && inputIndex + 2 == mInputLength) {
+                            addCandidate(depth + 1,
+                                    freq * snr * addedWeight * mFullWordMultiplier, 1);
+                        }
+                        if (childrenAddress != 0) {
+                            getWordsRec(childrenAddress, depth + 1, maxDepth,
+                                    false, snr * addedWeight, inputIndex + 1, diffs + (j > 0),
+                                    edits);
+                        }
                     }
                 }
                 j++;
                 if (mSkipPos >= 0) break;
             }
+            if (canEdit && childrenAddress != 0) {
+                // A missed letter: c was never typed, the same typed letter goes on below it
+                mWord[depth] = c;
+                getWordsRec(childrenAddress, depth + 1, maxDepth, false, snr, inputIndex, diffs,
+                            1);
+                // Two letters swapped: c is the next typed letter, this one comes right below
+                if (inputIndex + 1 < mInputLength) {
+                    int next = mInputCodes[(inputIndex + 1) * mMaxAlternatives];
+                    if (next != currentChars[0] && (next == lowerC || next == c)) {
+                        mWord[depth] = c;
+                        getTransposedRec(childrenAddress, depth + 1, maxDepth,
+                                         snr * mTypedLetterMultiplier, inputIndex, diffs);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The second half of two swapped letters: mWord[depth - 1] holds the letter typed at
+// inputIndex + 1, and this group must have the one typed at inputIndex.
+void
+Dictionary::getTransposedRec(int pos, int depth, int maxDepth, int snr, int inputIndex, int diffs)
+{
+    const int typed = mInputCodes[inputIndex * mMaxAlternatives];
+    int count = getCount(&pos);
+    for (int i = 0; i < count; i++) {
+        unsigned short c = getChar(&pos);
+        unsigned short lowerC = toLowerCase(c);
+        bool terminal = getTerminal(&pos);
+        int childrenAddress = getAddress(&pos);
+        int freq = 1;
+        if (terminal) freq = getFreq(&pos);
+        if (typed != lowerC && typed != c) continue;
+        mWord[depth] = c;
+        const int weight = snr * mTypedLetterMultiplier;
+        if (inputIndex + 2 == mInputLength) {
+            if (terminal) addCandidate(depth + 1, freq * weight * mFullWordMultiplier, 1);
+            if (childrenAddress != 0) {
+                getWordsRec(childrenAddress, depth + 1, maxDepth, true, weight, inputIndex + 2,
+                            diffs, 1);
+            }
+        } else if (childrenAddress != 0) {
+            getWordsRec(childrenAddress, depth + 1, maxDepth, false, weight, inputIndex + 2,
+                        diffs, 1);
         }
     }
 }
@@ -440,105 +531,48 @@ Dictionary::getBigrams(unsigned short *prevWord, int prevWordLength, int *codes,
 void
 Dictionary::searchForTerminalNode(int addressLookingFor, int frequency)
 {
-    // track word with such address and store it in an array
-    unsigned short word[mMaxWordLength];
+    // Rebuilds the word whose node starts at addressLookingFor (the address a bigram
+    // entry stores). The writer lays groups out depth first, so each child's subtree
+    // starts at its children address and runs up to the next child's: at every level the
+    // target is either a node of this group or under the child with the highest children
+    // address not past it. Characters are read with getChar(), so 16-bit characters
+    // (0xFF + two bytes, every Cyrillic letter) work too.
+    unsigned short word[mMaxWordLength + 1];
+    int group = DICTIONARY_HEADER_SIZE;
+    int depth = 0;
 
-    int pos;
-    int followDownBranchAddress = DICTIONARY_HEADER_SIZE;
-    bool found = false;
-    char followingChar = ' ';
-    int depth = -1;
-
-    while(!found) {
-        bool followDownAddressSearchStop = false;
-        bool firstAddress = true;
-        bool haveToSearchAll = true;
-
-        if (depth >= 0) {
-            word[depth] = (unsigned short) followingChar;
-        }
-        pos = followDownBranchAddress; // pos start at count
-        int count = mDict[pos] & 0xFF;
-        LOGI("count - %d\n",count);
-        pos++;
+    while (depth < mMaxWordLength) {
+        int pos = group;
+        int count = getCount(&pos);
+        int nextGroup = 0;
+        unsigned short nextChar = 0;
         for (int i = 0; i < count; i++) {
-            // pos at data
-            pos++;
-            // pos now at flag
-            if (!getFirstBitOfByte(&pos)) { // non-terminal
-                if (!followDownAddressSearchStop) {
-                    int addr = getBigramAddress(&pos, false);
-                    if (addr > addressLookingFor) {
-                        followDownAddressSearchStop = true;
-                        if (firstAddress) {
-                            firstAddress = false;
-                            haveToSearchAll = true;
-                        } else if (!haveToSearchAll) {
-                            break;
-                        }
-                    } else {
-                        followDownBranchAddress = addr;
-                        followingChar = (char)(0xFF & mDict[pos-1]);
-                        if (firstAddress) {
-                            firstAddress = false;
-                            haveToSearchAll = false;
-                        }
+            int nodeStart = pos;
+            unsigned short c = getChar(&pos);
+            bool terminal = getTerminal(&pos);
+            int childrenAddress = getAddress(&pos);
+            if (terminal) {
+                if (nodeStart == addressLookingFor) {
+                    word[depth] = c;
+                    if (checkFirstCharacter(word)) {
+                        addWordBigram(word, depth + 1, frequency);
                     }
+                    return;
                 }
-                pos += 3;
-            } else if (getFirstBitOfByte(&pos)) { // terminal
-                if (addressLookingFor == (pos-1)) { // found !!
-                    depth++;
-                    word[depth] = (0xFF & mDict[pos-1]);
-                    found = true;
-                    break;
-                }
-                if (getSecondBitOfByte(&pos)) { // address + freq (4 byte)
-                    if (!followDownAddressSearchStop) {
-                        int addr = getBigramAddress(&pos, false);
-                        if (addr > addressLookingFor) {
-                            followDownAddressSearchStop = true;
-                            if (firstAddress) {
-                                firstAddress = false;
-                                haveToSearchAll = true;
-                            } else if (!haveToSearchAll) {
-                                break;
-                            }
-                        } else {
-                            followDownBranchAddress = addr;
-                            followingChar = (char)(0xFF & mDict[pos-1]);
-                            if (firstAddress) {
-                                firstAddress = false;
-                                haveToSearchAll = true;
-                            }
-                        }
-                    }
-                    pos += 4;
-                } else { // freq only (2 byte)
-                    pos += 2;
-                }
-
-                // skipping bigram
-                int bigramExist = (mDict[pos] & FLAG_BIGRAM_READ);
-                if (bigramExist > 0) {
-                    int nextBigramExist = 1;
-                    while (nextBigramExist > 0) {
-                        pos += 3;
-                        nextBigramExist = (mDict[pos++] & FLAG_BIGRAM_CONTINUED);
-                    }
-                } else {
-                    pos++;
-                }
+                getFreq(&pos);  // also skips the node's bigram list
+            }
+            if (childrenAddress != 0 && childrenAddress <= addressLookingFor
+                    && childrenAddress > nextGroup) {
+                nextGroup = childrenAddress;
+                nextChar = c;
             }
         }
-        depth++;
-        if (followDownBranchAddress == 0) {
+        if (nextGroup <= group) {
             LOGI("ERROR!!! Cannot find bigram!!");
-            break;
+            return;
         }
-    }
-    if (checkFirstCharacter(word)) {
-        addWordBigram(word, depth, frequency);
+        word[depth++] = nextChar;
+        group = nextGroup;
     }
 }
 
@@ -558,6 +592,17 @@ Dictionary::checkFirstCharacter(unsigned short *word)
         maxAlt--;
     }
     return false;
+}
+
+int
+Dictionary::getWordFrequency(unsigned short *word, int length)
+{
+    if (length <= 0) return -1;
+    int pos = isValidWordRec(checkIfDictVersionIsLatest() ? DICTIONARY_HEADER_SIZE : 0,
+            word, 0, length);
+    if (pos == NOT_VALID_WORD) return -1;
+    // isValidWordRec() gives the position right after the frequency byte
+    return mDict[pos - 1] & 0xFF;
 }
 
 bool

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Modifications Copyright (C) 2026 Yaroslav Bezzubets
  * 
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -57,6 +58,16 @@ public class Suggest implements Dictionary.WordCallback {
      */
     public static final int MAXIMUM_BIGRAM_FREQUENCY = 127;
 
+    /**
+     * A typed word only the main dictionary has still counts as a typo of the first suggestion
+     * when that one has the same length and a main dictionary frequency this many steps higher
+     * (frequencies are linear in log frequency, about 45 steps per tenfold: so about a hundred
+     * times more frequent). "нп" after "меню" is "на". Measured with tools/dict/evaluate.py.
+     */
+    static final int TYPO_OF_A_WORD_STEPS = 100;
+    /** Steps a word gets on top when the previous word's pairs have it. */
+    static final int TYPO_OF_A_WORD_BIGRAM_STEPS = 45;
+
     public static final int DIC_USER_TYPED = 0;
     public static final int DIC_MAIN = 1;
     public static final int DIC_USER = 2;
@@ -94,6 +105,8 @@ public class Suggest implements Dictionary.WordCallback {
     private int[] mNextLettersFrequencies = new int[1280];
     private ArrayList<CharSequence> mSuggestions = new ArrayList<CharSequence>();
     ArrayList<CharSequence> mBigramSuggestions  = new ArrayList<CharSequence>();
+    // The previous word and first letter mBigramSuggestions were looked up for
+    private String mBigramContext;
     private ArrayList<CharSequence> mStringPool = new ArrayList<CharSequence>();
     private boolean mHaveCorrection;
     private CharSequence mOriginalWord;
@@ -199,19 +212,28 @@ public class Suggest implements Dictionary.WordCallback {
         final int minLength = Math.min(originalLength, suggestionLength);
         if (minLength <= 2) return true;
         int matching = 0;
-        int lessMatching = 0; // Count matches if we skip one character
+        int lessMatching = 0; // Count matches if the user skipped one character
+        int moreMatching = 0; // Count matches if the user typed one character too many
         int i;
         for (i = 0; i < minLength; i++) {
             final char origChar = ExpandableDictionary.toLowerCase(original.charAt(i));
-            if (origChar == ExpandableDictionary.toLowerCase(suggestion.charAt(i))) {
+            final char suggChar = ExpandableDictionary.toLowerCase(suggestion.charAt(i));
+            if (origChar == suggChar) {
                 matching++;
                 lessMatching++;
-            } else if (i + 1 < suggestionLength
-                    && origChar == ExpandableDictionary.toLowerCase(suggestion.charAt(i + 1))) {
-                lessMatching++;
+                moreMatching++;
+            } else {
+                if (i + 1 < suggestionLength
+                        && origChar == ExpandableDictionary.toLowerCase(suggestion.charAt(i + 1))) {
+                    lessMatching++;
+                }
+                if (i + 1 < originalLength
+                        && ExpandableDictionary.toLowerCase(original.charAt(i + 1)) == suggChar) {
+                    moreMatching++;
+                }
             }
         }
-        matching = Math.max(matching, lessMatching);
+        matching = Math.max(matching, Math.max(lessMatching, moreMatching));
 
         // "normal" is the original rule; "modest" wants more letters in common, "aggressive" fewer
         final String strength = LatinIME.sKeyboardSettings.autoCorrectStrength;
@@ -262,29 +284,46 @@ public class Suggest implements Dictionary.WordCallback {
             mLowerOriginalWord = "";
         }
 
-        if (wordComposer.size() == 1 && (mCorrectionMode == CORRECTION_FULL_BIGRAM
-                || mCorrectionMode == CORRECTION_BASIC)) {
-            // At first character typed, search only the bigrams
+        final boolean bigramMode = mCorrectionMode == CORRECTION_FULL_BIGRAM
+                || mCorrectionMode == CORRECTION_BASIC;
+        if (bigramMode && wordComposer.size() >= 1) {
+            // The previous word's pairs, looked up once per word: at its first letter, or at a
+            // later one when that update never ran (letters typed within the suggestion delay)
+            final String context = (prevWordForBigram == null ? "" : prevWordForBigram.toString())
+                    + '\u0000' + wordComposer.getTypedWord().charAt(0);
+            if (wordComposer.size() == 1 || !context.equals(mBigramContext)) {
+                mBigramContext = context;
+                Arrays.fill(mBigramPriorities, 0);
+                collectGarbage(mBigramSuggestions, PREF_MAX_BIGRAMS);
+                if (!TextUtils.isEmpty(prevWordForBigram)) {
+                    CharSequence bigramPrevWord = prevWordForBigram;
+                    CharSequence lowerPrevWord = bigramPrevWord.toString().toLowerCase();
+                    if (mMainDict.isValidWord(lowerPrevWord)) {
+                        bigramPrevWord = lowerPrevWord;
+                    }
+                    if (mUserBigramDictionary != null) {
+                        mUserBigramDictionary.getBigrams(wordComposer, bigramPrevWord, this,
+                                mNextLettersFrequencies);
+                    }
+                    if (mContactsDictionary != null) {
+                        mContactsDictionary.getBigrams(wordComposer, bigramPrevWord, this,
+                                mNextLettersFrequencies);
+                    }
+                    if (mMainDict != null) {
+                        mMainDict.getBigrams(wordComposer, bigramPrevWord, this,
+                                mNextLettersFrequencies);
+                    }
+                }
+            }
+        } else if (!bigramMode && mBigramContext != null) {
+            mBigramContext = null;
             Arrays.fill(mBigramPriorities, 0);
             collectGarbage(mBigramSuggestions, PREF_MAX_BIGRAMS);
+        }
 
+        if (wordComposer.size() == 1 && bigramMode) {
+            // At first character typed, show only the bigrams
             if (!TextUtils.isEmpty(prevWordForBigram)) {
-                CharSequence lowerPrevWord = prevWordForBigram.toString().toLowerCase();
-                if (mMainDict.isValidWord(lowerPrevWord)) {
-                    prevWordForBigram = lowerPrevWord;
-                }
-                if (mUserBigramDictionary != null) {
-                    mUserBigramDictionary.getBigrams(wordComposer, prevWordForBigram, this,
-                            mNextLettersFrequencies);
-                }
-                if (mContactsDictionary != null) {
-                    mContactsDictionary.getBigrams(wordComposer, prevWordForBigram, this,
-                            mNextLettersFrequencies);
-                }
-                if (mMainDict != null) {
-                    mMainDict.getBigrams(wordComposer, prevWordForBigram, this,
-                            mNextLettersFrequencies);
-                }
                 char currentChar = wordComposer.getTypedWord().charAt(0);
                 char currentCharUpper = Character.toUpperCase(currentChar);
                 int count = 0;
@@ -506,7 +545,9 @@ public class Suggest implements Dictionary.WordCallback {
             if(mBigramSuggestions.get(i).length() == length) {
                 boolean chk = true;
                 for(int j = 0; j < length; j++) {
-                    if(mBigramSuggestions.get(i).charAt(j) != word[offset+j]) {
+                    // The list is capitalised like the typed word: compare case aside
+                    if (Character.toLowerCase(mBigramSuggestions.get(i).charAt(j))
+                            != Character.toLowerCase(word[offset + j])) {
                         chk = false;
                         break;
                     }
@@ -516,6 +557,47 @@ public class Suggest implements Dictionary.WordCallback {
         }
 
         return -1;
+    }
+
+    /**
+     * Whether the typed word, valid as it is, is most likely a typo of the first suggestion of
+     * the last getSuggestions(): see TYPO_OF_A_WORD_STEPS. A word with main dictionary frequency
+     * 0, and a word the user's own dictionaries or the contacts have (one the user added, kept
+     * or picked: see LatinIME.learnKeptWord), never is.
+     */
+    public boolean isLikelyTypoOfAWord(final CharSequence typed) {
+        if (typed == null || typed.length() < 2 || mSuggestions.size() < 2) return false;
+        if (mCorrectionMode != CORRECTION_FULL && mCorrectionMode != CORRECTION_FULL_BIGRAM) {
+            return false;
+        }
+        final CharSequence best = mSuggestions.get(1);
+        if (best == null || best.length() != typed.length()) return false;
+        final String lower = typed.toString().toLowerCase();
+        if (inUserDictionaries(typed) || inUserDictionaries(lower)) return false;
+        int typedFreq = mMainDict.getWordFrequency(typed);
+        if (typedFreq < 0) typedFreq = mMainDict.getWordFrequency(lower);
+        // Not there, or frequency 0: kept valid on purpose (swear words, the other language's
+        // words), never corrected
+        if (typedFreq <= 0) return false;
+        int bestFreq = mMainDict.getWordFrequency(best);
+        if (bestFreq < 0) bestFreq = mMainDict.getWordFrequency(best.toString().toLowerCase());
+        if (bestFreq < 0) return false;
+        final String bestString = best.toString();
+        if (searchBigramSuggestion(bestString.toCharArray(), 0, bestString.length()) >= 0) {
+            bestFreq += TYPO_OF_A_WORD_BIGRAM_STEPS;
+        }
+        // The previous word backs the typed word too (the user typed this pair before)
+        final String typedString = typed.toString();
+        if (searchBigramSuggestion(typedString.toCharArray(), 0, typedString.length()) >= 0) {
+            typedFreq += TYPO_OF_A_WORD_BIGRAM_STEPS;
+        }
+        return bestFreq - typedFreq >= TYPO_OF_A_WORD_STEPS;
+    }
+
+    private boolean inUserDictionaries(final CharSequence word) {
+        return (mUserDictionary != null && mUserDictionary.isValidWord(word))
+                || (mAutoDictionary != null && mAutoDictionary.isValidWord(word))
+                || (mContactsDictionary != null && mContactsDictionary.isValidWord(word));
     }
 
     public boolean isValidWord(final CharSequence word) {

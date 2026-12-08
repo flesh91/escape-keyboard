@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2009 The Android Open Source Project
+ * Modifications Copyright (C) 2026 Yaroslav Bezzubets
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +44,14 @@ public:
             unsigned short *outWords, int *frequencies, int maxWordLength, int maxBigrams,
             int maxAlternatives);
     bool isValidWord(unsigned short *word, int length);
+    // The word's frequency (0..255), or -1 if the dictionary does not have it
+    int getWordFrequency(unsigned short *word, int length);
+    // Whether getSuggestions() also looks for words with one letter missed, one extra letter
+    // typed or two letters swapped (on by default)
+    void setStructuralEdits(bool on) { mStructuralEdits = on; }
+    // How many times lower such a word scores than with the edit undone (default 2: the
+    // same as one neighbouring key instead of the right one)
+    void setEditPenalty(int penalty) { mEditPenalty = penalty > 0 ? penalty : 1; }
     void setAsset(void *asset) { mAsset = asset; }
     void *getAsset() { return mAsset; }
     ~Dictionary();
@@ -70,7 +79,9 @@ private:
     bool addWordBigram(unsigned short *word, int length, int frequency);
     unsigned short toLowerCase(unsigned short c);
     void getWordsRec(int pos, int depth, int maxDepth, bool completion, int frequency,
-            int inputIndex, int diffs);
+            int inputIndex, int diffs, int edits);
+    void addCandidate(int length, int frequency, int edits);
+    void getTransposedRec(int pos, int depth, int maxDepth, int snr, int inputIndex, int diffs);
     int isValidWordRec(int pos, unsigned short *word, int offset, int length);
     void registerNextLetter(unsigned short c);
 
@@ -90,6 +101,8 @@ private:
     unsigned short mWord[128];
     int mSkipPos;
     int mMaxEditDistance;
+    bool mStructuralEdits;
+    int mEditPenalty;
 
     int mFullWordMultiplier;
     int mTypedLetterMultiplier;

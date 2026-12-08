@@ -5,6 +5,8 @@
 // Run:   /tmp/dicttest app/src/main/res/raw-uk/main.dict привіт првіт мясо
 // For every typed word prints whether it is valid and the suggestions, the way
 // BinaryDictionary.getWords() asks for them (no proximity data: one code per letter).
+// "prev:typed" prints instead the bigrams of prev that start like typed, the way
+// BinaryDictionary.getBigrams() asks at the first typed letter.
 // Plain C headers only: the Command Line Tools have no C++ standard library headers.
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,6 +52,35 @@ int main(int argc, char **argv) {
     Dictionary dict(data, 2, 2, (int) size);  // TYPED_LETTER_ and FULL_WORD_FREQ_MULTIPLIER
 
     for (int a = 2; a < argc; a++) {
+        const char *colon = strchr(argv[a], ':');
+        if (colon) {
+            unsigned short prev[MAX_WORD_LENGTH], typed[MAX_WORD_LENGTH];
+            char prevUtf8[256];
+            int pl = (int) (colon - argv[a]);
+            if (pl > 255) pl = 255;
+            memcpy(prevUtf8, argv[a], pl);
+            prevUtf8[pl] = 0;
+            int pn = fromUtf8(prevUtf8, prev, MAX_WORD_LENGTH);
+            int tn = fromUtf8(colon + 1, typed, MAX_WORD_LENGTH);
+            static const int MAX_BIGRAMS = 60;
+            int codes[MAX_ALTERNATIVES];
+            for (int i = 0; i < MAX_ALTERNATIVES; i++) codes[i] = -1;
+            codes[0] = tn > 0 ? typed[0] : 0;
+            static unsigned short words[MAX_WORD_LENGTH * MAX_BIGRAMS];
+            static int freqs[MAX_BIGRAMS];
+            memset(words, 0, sizeof(words));
+            memset(freqs, 0, sizeof(freqs));
+            int count = dict.getBigrams(prev, pn, codes, tn, words, freqs,
+                    MAX_WORD_LENGTH, MAX_BIGRAMS, MAX_ALTERNATIVES);
+            printf("%s: %d read:", argv[a], count);
+            for (int j = 0; j < MAX_BIGRAMS && freqs[j] > 0; j++) {
+                putchar(' ');
+                printUtf8(&words[j * MAX_WORD_LENGTH]);
+                printf("/%d", freqs[j]);
+            }
+            printf("\n");
+            continue;
+        }
         unsigned short typed[MAX_WORD_LENGTH];
         int n = fromUtf8(argv[a], typed, MAX_WORD_LENGTH);
         int codes[MAX_WORD_LENGTH * MAX_ALTERNATIVES];

@@ -34,6 +34,20 @@ Dictionaries
   data; Google Books Ngrams (http://books.google.com/ngrams); ParaCrawl
   (https://paracrawl.eu); the Leeds Internet Corpus (University of Leeds Centre
   for Translation Studies); and word statistics from the Twitter streaming API.
+  The dictionaries also hold pairs of words (which word tends to follow which)
+  and words the wordfreq data lacked, counted in:
+  - the Leipzig Corpora Collection, news corpora ukr_news_2023_1M,
+    rus_news_2023_1M and eng_news_2023_1M, Universitaet Leipzig
+    (https://wortschatz.uni-leipzig.de),
+    made available for download under the Creative Commons Attribution (CC BY)
+    license (https://wortschatz.uni-leipzig.de/en/usage); D. Goldhahn,
+    T. Eckart, U. Quasthoff: Building Large Monolingual Dictionaries at the
+    Leipzig Corpora Collection: From 100 to 200 Languages. LREC 2012;
+  - sentences from Tatoeba (https://tatoeba.org), licensed under the Creative
+    Commons Attribution 2.0 France license
+    (https://creativecommons.org/licenses/by/2.0/fr/).
+  Only word and pair counts are used; no sentences are included. Build scripts:
+  tools/dict/build_dicts.py and tools/dict/bigrams.py.
 
 Third-party components, all under the Apache License, Version 2.0:
   AndroidX (AppCompat, Core, Preference, RecyclerView, Fragment, Annotation)
