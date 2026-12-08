@@ -1,0 +1,14 @@
+[b]Escape Keyboard 1.0.197[/b]
+
+Скачать: [url=https://github.com/flesh91/escape-keyboard/releases/tag/v1.0.197]EscapeKeyboard-1.0.197.apk[/url] (GitHub)
+Все версии и исходный код: [url=https://github.com/flesh91/escape-keyboard]github.com/flesh91/escape-keyboard[/url]
+
+Ставится поверх предыдущей версии, настройки сохраняются.
+
+[b]Исправлено[/b]
+[list]
+[*][b]Ряд цифр выровнен по буквам.[/b] В компактной раскладке клавиши цифр были чуть шире букв под ними, и ряд съезжал вправо: к «0» почти на четверть клавиши. Теперь каждая цифра стоит точно над клавишей под ней, а Backspace занимает остаток ряда, в любом языке.
+[/list]
+
+[b]Подпись:[/b] релизная (SHA-256 сертификата: 4d382467875a126469fbe1339aae4c2b356cf0e8ab04a0781fc87d42dcb8ea72)
+[b]SHA-256 APK:[/b] 5bdf4ac61853ca328648628d51023da9a5c19b2429bbcc8c0aadff373ff07354

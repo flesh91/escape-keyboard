@@ -1284,6 +1284,51 @@ public class Keyboard {
             e.printStackTrace();
         }
         mTotalHeight = y - mDefaultVerticalGap;
+        alignDigitRow();
+    }
+
+    /**
+     * A row of the digits 1 to 0 and one more key (Backspace) over a row of letters: each
+     * digit takes the place and width of the key under it, so the columns line up whatever
+     * the letter row's width in this language, and the last key takes the rest of the row.
+     */
+    private void alignDigitRow() {
+        List<List<Key>> rows = new ArrayList<>();
+        int rowY = Integer.MIN_VALUE;
+        for (Key k : mKeys) {
+            if (k.y != rowY) {
+                rows.add(new ArrayList<Key>());
+                rowY = k.y;
+            }
+            rows.get(rows.size() - 1).add(k);
+        }
+        for (int r = 0; r + 1 < rows.size(); r++) {
+            List<Key> digits = rows.get(r), below = rows.get(r + 1);
+            if (digits.size() != 11 || below.size() < 11) continue;
+            boolean isDigitRow = true;
+            for (int i = 0; i < 10 && isDigitRow; i++) {
+                Key k = digits.get(i);
+                isDigitRow = k.codes != null && k.codes.length > 0
+                        && k.codes[0] == "1234567890".charAt(i);
+            }
+            if (!isDigitRow) continue;
+            for (int i = 0; i < 10; i++) {
+                Key k = digits.get(i), under = below.get(i);
+                k.x = under.x;
+                k.realX = under.realX;
+                k.width = under.width;
+                k.realWidth = under.realWidth;
+                k.gap = under.gap;
+                k.realGap = under.realGap;
+            }
+            Key last = digits.get(10), from = below.get(10), end = below.get(below.size() - 1);
+            last.x = from.x;
+            last.realX = from.realX;
+            last.gap = from.gap;
+            last.realGap = from.realGap;
+            last.realWidth = end.realX + end.realWidth - from.realX;
+            last.width = Math.round(last.realWidth);
+        }
     }
 
     public void setKeyboardWidth(int newWidth) {
