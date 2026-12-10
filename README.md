@@ -30,6 +30,9 @@ by Klaus Weidner, including later changes by Maxim Pulya, rebuilt for Android 17
   (three rows of 11 letters); the compact layout's extra row as navigation keys (Esc, Del,
   Tab, Home, End, arrows), with emoji, clipboard, voice and next-language keys in place of
   the bottom row's arrows.
+- Optional: English in the 4-row layout on the same 11-column grid (` before 1, \\ after P,
+  ; and ' after L, - and / after M), and the keyboard raised up to 6 mm above the bottom edge
+  (a case's rim, the system swipe from the bottom).
 - Ukrainian and Russian ЙЦУКЕН in the compact layout, about 30 languages in
   compact form and 40+ overall; ₴ on the long press of $ and 4.
 - English in Dvorak, Colemak, Colemak-DH, Workman, QWERTZ and AZERTY (with the English

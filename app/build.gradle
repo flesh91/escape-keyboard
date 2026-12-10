@@ -10,7 +10,7 @@ android {
         targetSdk 37
         // The build number is the version code; 1.1.0 was build 199, and the last part of
         // the version name counts the builds since then
-        versionCode 200
+        versionCode 201
         versionName "1.1.${versionCode - 199}"
         externalNativeBuild {
             cmake {

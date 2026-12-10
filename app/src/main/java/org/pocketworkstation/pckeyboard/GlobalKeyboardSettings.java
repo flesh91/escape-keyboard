@@ -136,6 +136,8 @@ public final class GlobalKeyboardSettings {
     public boolean bottomRowArrows = true;
     // 11 columns in portrait for the languages whose letters make three rows of 11 (uk, ru)
     public boolean narrowRows = false;
+    public boolean en11Columns = false;
+    public float bottomLiftMm = 0f; // empty space under the keys (a case's edge, the Recents swipe)
     //
     // Read by LatinKeyboardView and KeyboardSwitcher
     public float keyboardHeightPercent = 40.0f; // percent of screen height
@@ -254,6 +256,20 @@ public final class GlobalKeyboardSettings {
 
         addBooleanPref("pref_narrow_rows", new BooleanPref() {
             public void set(boolean val) { narrowRows = val; }
+            public boolean getDefault() { return false; }
+            public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
+        });
+
+        addStringPref("pref_bottom_lift", new StringPref() {
+            public void set(String val) {
+                try { bottomLiftMm = Float.parseFloat(val); } catch (NumberFormatException e) { bottomLiftMm = 0f; }
+            }
+            public String getDefault() { return "0"; }
+            public int getFlags() { return FLAG_PREF_RECREATE_INPUT_VIEW; }
+        });
+
+        addBooleanPref("pref_en_11_columns", new BooleanPref() {
+            public void set(boolean val) { en11Columns = val; }
             public boolean getDefault() { return false; }
             public int getFlags() { return FLAG_PREF_RESET_KEYBOARDS; }
         });

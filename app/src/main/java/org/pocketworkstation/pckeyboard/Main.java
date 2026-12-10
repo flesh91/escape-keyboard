@@ -29,15 +29,13 @@ import android.text.style.LeadingMarginSpan;
 import android.text.style.QuoteSpan;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -59,16 +57,24 @@ public class Main extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        ((CollapsingToolbarLayout) findViewById(R.id.collapsing_toolbar))
-                .setTitle(getString(R.string.english_ime_name));
+        CollapsingToolbarLayout titleBar = findViewById(R.id.collapsing_toolbar);
+        titleBar.setTitle(getString(R.string.english_ime_name));
+        CenteredInsets.titleBar(titleBar, toolbar);
 
         final View scroll = findViewById(R.id.main_scroll);
         final int extra = (int) (16 * getResources().getDisplayMetrics().density);
-        ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(bars.left, v.getPaddingTop(), bars.right, bars.bottom + extra);
-            return insets;
+        CenteredInsets.pad(scroll, extra);
+        // The window keeps its place when the keyboard opens (adjustResize, so the title does
+        // not slide under the status bar): the field being typed in scrolls above the keys
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            View field = findViewById(R.id.main_setup_edit_test);
+            if (field == null || !field.hasFocus() || !(scroll instanceof ViewGroup)) return;
+            android.graphics.Rect r = new android.graphics.Rect();
+            field.getDrawingRect(r);
+            ((ViewGroup) scroll).offsetDescendantRectToMyCoords(field, r);
+            int visibleBottom = scroll.getScrollY() + scroll.getHeight() - scroll.getPaddingBottom();
+            int below = r.bottom + extra - visibleBottom;
+            if (below > 0) scroll.scrollBy(0, below);
         });
 
         mStepEnable = findViewById(R.id.step_enable);

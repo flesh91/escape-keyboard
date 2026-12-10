@@ -53,6 +53,7 @@
         </service>
 
         <activity android:name="Main" android:exported="true"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.HK" android:label="@string/english_ime_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

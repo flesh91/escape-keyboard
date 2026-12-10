@@ -756,6 +756,13 @@
     <string name="title_bottom_row_arrows">Стрелки в нижнем ряду</string>
     <string name="summary_bottom_row_arrows_true">Справа от пробела. С рядом «Навигация» стрелки вверху, а здесь эмодзи, буфер, голос и язык</string>
     <string name="summary_bottom_row_arrows_false">Вместо стрелок: эмодзи, буфер обмена, голосовой ввод и следующий язык</string>
+    <string name="title_bottom_lift">Поднять над нижним краем</string>
+    <string name="summary_bottom_lift">Пустое место под клавишами: дальше от края чехла и от системного жеста снизу</string>
+    <string name="format_mm">%.1f мм</string>
+    <string name="title_en_11_columns">Английский в 11 колонок</string>
+    <string name="summary_en_11_columns_true">В 4-рядной раскладке английский имеет сетку украинской и русской: 11 клавиш в ряду, ` перед 1, \\ после P, ; и \' после L, - и / после M</string>
+    <string name="summary_en_11_columns_false">Английский: 10 клавиш в ряду, как обычно</string>
+    <string name="summary_only_phone">Только в режиме «4 ряда, как на телефоне»</string>
     <string name="title_narrow_rows">11 клавиш в ряду (ЙЦУКЕН)</string>
     <string name="summary_narrow_rows_true">Украинская и русская вертикально: 3 ряда по 11 букв, клавиши шире; Shift и Enter в нижнем ряду, стрелки в дополнительном ряду «Навигация»</string>
     <string name="summary_narrow_rows_false">Украинская и русская: 12 клавиш в ряду, как обычно</string>

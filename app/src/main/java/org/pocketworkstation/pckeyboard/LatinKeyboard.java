@@ -147,7 +147,8 @@ public class LatinKeyboard extends Keyboard {
         setDefaultBounds(m123MicPreviewIcon);
         sSpacebarVerticalCorrection = res.getDimensionPixelOffset(
                 R.dimen.spacebar_vertical_correction);
-        mIsAlphaKeyboard = xmlLayoutResId == R.xml.kbd_qwerty;
+        mIsAlphaKeyboard = xmlLayoutResId == R.xml.kbd_qwerty
+                || xmlLayoutResId == R.xml.kbd_qwerty_en11;
         mIsAlphaFullKeyboard = xmlLayoutResId == R.xml.kbd_full;
         mIsFnFullKeyboard = xmlLayoutResId == R.xml.kbd_full_fn || xmlLayoutResId == R.xml.kbd_compact_fn;
         // The index of space key is available only after Keyboard constructor has finished.
@@ -626,19 +627,20 @@ public class LatinKeyboard extends Keyboard {
 
     // Overlay two images: mainIcon and hintIcon.
     /** Same key text size LatinKeyboardBaseView derives from the median key (60% of its short side). */
-    private float medianKeyTextSize() {
+    /**
+     * The text size icons follow (LatinKeyboardBaseView's mIconTextSize): the key size of a
+     * 10-column grid, so the bottom row looks the same in a 10-letter (en) and an 11- or
+     * 12-letter layout (uk, ru).
+     */
+    private float iconTextSize() {
         List<Key> keys = getKeys();
         if (keys.isEmpty()) return 0;
-        List<Integer> widths = new ArrayList<Integer>();
         List<Integer> heights = new ArrayList<Integer>();
-        for (Key k : keys) {
-            widths.add(k.width);
-            heights.add(k.height);
-        }
-        Collections.sort(widths);
+        for (Key k : keys) heights.add(k.height);
         Collections.sort(heights);
-        int w = widths.get(keys.size() / 2), h = heights.get(keys.size() / 2);
-        return Math.min(h * 6 / 10, w * 6 / 10);
+        final int h = heights.get(keys.size() / 2);
+        return Math.min(26 * mRes.getDisplayMetrics().density,
+                Math.min(h * 6 / 10, getMinWidth() / 10 * 6 / 10));
     }
 
     /**
@@ -650,7 +652,7 @@ public class LatinKeyboard extends Keyboard {
         if (width <= 0 || height <= 0) return null;
         final float density = mRes.getDisplayMetrics().density;
         final float labelScale = LatinIME.sKeyboardSettings.labelScalePref;
-        final float keyTextSize = Math.min(26 * density, medianKeyTextSize());
+        final float keyTextSize = iconTextSize();
         final String label = "123"; // like the old image: no "?" of the plain label beside the mic
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setColor(0xFFFFFFFF);
@@ -699,10 +701,17 @@ public class LatinKeyboard extends Keyboard {
 
         // Draw main icon at the center of the key (the hint drawable's padding pushed it down),
         // at the same size the keyboard view gives plain icons
-        final float scale = mainIcon instanceof android.graphics.drawable.VectorDrawable
-                ? LatinKeyboardBaseView.iconScale(medianKeyTextSize(),
+        float scale = mainIcon instanceof android.graphics.drawable.VectorDrawable
+                ? LatinKeyboardBaseView.iconScale(iconTextSize(),
                         LatinIME.sKeyboardSettings.labelScalePref, mRes.getDisplayMetrics().density)
                 : 1f;
+        if (mainIcon instanceof android.graphics.drawable.VectorDrawable) {
+            // At most what a label would take on this key, as in the view
+            final float fit = 0.72f * Math.min(width, height)
+                    * LatinIME.sKeyboardSettings.labelScalePref;
+            final int big = Math.max(mainIcon.getIntrinsicWidth(), mainIcon.getIntrinsicHeight());
+            if (big > 0 && big * scale > fit) scale = fit / big;
+        }
         final int iconWidth = Math.round(mainIcon.getIntrinsicWidth() * scale);
         final int iconHeight = Math.round(mainIcon.getIntrinsicHeight() * scale);
         final int drawableX = (width - iconWidth) / 2;

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008-2009 Google Inc.
+ * Modifications Copyright (C) 2026 Yaroslav Bezzubets
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -899,7 +900,10 @@ public class Keyboard {
         row.verticalGap = mDefaultVerticalGap;
         int maxColumns = columns == -1 ? Integer.MAX_VALUE : columns;
         final int count = characters.length();
-        final int room = mDisplayWidth - horizontalPadding;
+        // Never less than one cell: a padding as wide as the keys (the empty side of one-handed
+        // mode in landscape) made the room negative, the row count 0 and a division by zero
+        final int room = Math.max(mDisplayWidth - horizontalPadding,
+                Math.round(mDefaultWidth + mDefaultHorizontalGap));
         final float cell = mDefaultWidth + mDefaultHorizontalGap;
         if (columns == -1 && count > 0 && cell > 0 && count * cell > room) {
             if (room / count >= cell * 0.75f) {

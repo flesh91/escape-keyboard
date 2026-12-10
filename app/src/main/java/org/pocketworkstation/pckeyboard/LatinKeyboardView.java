@@ -527,13 +527,28 @@ public class LatinKeyboardView extends LatinKeyboardBaseView {
         invalidate();
     }
 
+    /**
+     * The buttons' column: right beside the keys, at most 72dp wide. In landscape the empty side
+     * is half the screen, and buttons in its middle were far from the keys and the thumb.
+     */
+    private int oneHandColumnWidth() {
+        return Math.min(mOneHandGap, Math.round(72 * getResources().getDisplayMetrics().density));
+    }
+
+    @Override
+    protected int sidePaddingBesideKeys() {
+        // The empty side holds no keys: the keyboard's width already leaves it out
+        return Math.max(0, super.sidePaddingBesideKeys() - Math.max(0, mOneHandGap));
+    }
+
     private int oneHandGapLeft() {
-        return mOneHandKeysRight ? getPaddingLeft() - mOneHandGap : getWidth() - getPaddingRight();
+        return mOneHandKeysRight ? getPaddingLeft() - oneHandColumnWidth()
+                : getWidth() - getPaddingRight();
     }
 
     private int oneHandButtonAt(MotionEvent me) {
         int left = oneHandGapLeft();
-        if (me.getX() < left || me.getX() >= left + mOneHandGap) return -1;
+        if (me.getX() < left || me.getX() >= left + oneHandColumnWidth()) return -1;
         int keysTop = getPaddingTop(), keysBottom = getHeight() - getPaddingBottom();
         if (me.getY() < keysTop || me.getY() >= keysBottom) return -1;
         return me.getY() < (keysTop + keysBottom) / 2f ? 0 : 1;
@@ -620,8 +635,8 @@ public class LatinKeyboardView extends LatinKeyboardBaseView {
         }
         int color = getKeyTextColor();
         float d = getResources().getDisplayMetrics().density;
-        int size = Math.round(Math.min(28 * d, mOneHandGap * 0.6f));
-        int cx = oneHandGapLeft() + mOneHandGap / 2;
+        int size = Math.round(Math.min(28 * d, oneHandColumnWidth() * 0.6f));
+        int cx = oneHandGapLeft() + oneHandColumnWidth() / 2;
         int keysTop = getPaddingTop(), keysBottom = getHeight() - getPaddingBottom();
         int quarter = (keysBottom - keysTop) / 4;
         android.graphics.drawable.Drawable[] icons = { mOneHandSwapIcon, mOneHandExitIcon };

@@ -44,6 +44,7 @@ public abstract class SettingsActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         CollapsingToolbarLayout collapsing = findViewById(R.id.collapsing_toolbar);
         collapsing.setTitle(getTitle());
+        CenteredInsets.titleBar(collapsing, toolbar);
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateTitle);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()

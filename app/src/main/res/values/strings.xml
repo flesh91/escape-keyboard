@@ -1013,6 +1013,13 @@
         <item>symbols</item>
         <item>navigation</item>
     </string-array>
+    <string name="title_bottom_lift">Raise above the bottom edge</string>
+    <string name="summary_bottom_lift">Empty space under the keys: clear of a case\'s rim and the swipe up from the bottom edge</string>
+    <string name="format_mm" translatable="false">%.1f mm</string>
+    <string name="title_en_11_columns">English in 11 columns</string>
+    <string name="summary_en_11_columns_true">In the 4-row layout English has the grid of Ukrainian and Russian: 11 keys in a row, ` before 1, \\ after P, ; and \' after L, - and / after M</string>
+    <string name="summary_en_11_columns_false">English: 10 keys in a row, as usual</string>
+    <string name="summary_only_phone">Only in the mode \"4 rows, like a phone\"</string>
     <string name="title_narrow_rows">11 keys in a row (ЙЦУКЕН)</string>
     <string name="summary_narrow_rows_true">Ukrainian and Russian in portrait: 3 rows of 11 letters, wider keys; Shift and Enter in the bottom row, the arrows in the navigation extra row</string>
     <string name="summary_narrow_rows_false">Ukrainian and Russian: 12 keys in a row, as usual</string>

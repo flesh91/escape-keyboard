@@ -115,15 +115,15 @@ public class LatinIMESettings extends SettingsActivity
 
         /**
          * Theme and look: the keyboard preview above the list, staying in place while the
-         * settings scroll, so each slider is seen with what it does.
+         * settings scroll, so each slider is seen with what it does. (Rows and size has it as
+         * its first item instead, scrolling with the list: KeyboardPreviewPreference.)
          */
         @Override
         public View onCreateView(@androidx.annotation.NonNull LayoutInflater inflater,
                 ViewGroup container, Bundle savedInstanceState) {
             View list = super.onCreateView(inflater, container, savedInstanceState);
-            // the screens whose settings change how the keys look: the picture above them
-            if (getPreferencesResId() != R.xml.prefs_appearance
-                    && getPreferencesResId() != R.xml.prefs_layout) return list;
+            // the screen whose settings change how the keys look: the picture above it
+            if (getPreferencesResId() != R.xml.prefs_appearance) return list;
             Context ctx = requireContext();
             float d = getResources().getDisplayMetrics().density;
             LinearLayout column = new LinearLayout(ctx);
@@ -134,17 +134,8 @@ public class LatinIMESettings extends SettingsActivity
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMargins(side, (int) (4 * d), side, (int) (8 * d));
             column.addView(preview, lp);
-            // in landscape, clear of the camera cutout and the navigation bar as the list is
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(preview, (v, insets) -> {
-                androidx.core.graphics.Insets bars = insets.getInsets(
-                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                        | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
-                LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) v.getLayoutParams();
-                p.leftMargin = side + bars.left;
-                p.rightMargin = side + bars.right;
-                v.setLayoutParams(p);
-                return insets;
-            });
+            // in landscape, clear of the camera cutout and centred, like the list below
+            CenteredInsets.margins(preview, side);
             column.addView(list, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             return column;
@@ -325,6 +316,12 @@ public class LatinIMESettings extends SettingsActivity
                     res.getString(R.string.default_keyboard_mode_landscape)));
             onlyWhen(findPreference("pref_narrow_rows"), compactPortrait,
                     R.string.summary_narrow_rows_true, R.string.summary_narrow_rows_false);
+            boolean phone = "0".equals(prefs.getString("pref_keyboard_mode_portrait",
+                    res.getString(R.string.default_keyboard_mode_portrait)))
+                    || "0".equals(prefs.getString("pref_keyboard_mode_landscape",
+                    res.getString(R.string.default_keyboard_mode_landscape)));
+            onlyWhen(findPreference("pref_en_11_columns"), phone, R.string.summary_en_11_columns_true,
+                    R.string.summary_en_11_columns_false, R.string.summary_only_phone);
             onlyWhen(findPreference("pref_bottom_row_arrows"), compactPortrait || compactLandscape,
                     R.string.summary_bottom_row_arrows_true, R.string.summary_bottom_row_arrows_false);
             Preference raise = findPreference("pref_hint_raise");
@@ -378,11 +375,16 @@ public class LatinIMESettings extends SettingsActivity
 
         /** A switch that only works with the compact layout: off and saying so otherwise. */
         private void onlyWhen(Preference p, boolean works, int summaryOn, int summaryOff) {
+            onlyWhen(p, works, summaryOn, summaryOff, R.string.summary_only_compact);
+        }
+
+        private void onlyWhen(Preference p, boolean works, int summaryOn, int summaryOff,
+                int summaryWhy) {
             if (!(p instanceof androidx.preference.SwitchPreferenceCompat)) return;
             androidx.preference.SwitchPreferenceCompat s = (androidx.preference.SwitchPreferenceCompat) p;
             s.setEnabled(works);
-            s.setSummaryOn(works ? summaryOn : R.string.summary_only_compact);
-            s.setSummaryOff(works ? summaryOff : R.string.summary_only_compact);
+            s.setSummaryOn(works ? summaryOn : summaryWhy);
+            s.setSummaryOff(works ? summaryOff : summaryWhy);
         }
 
         private void updateSummaries() {

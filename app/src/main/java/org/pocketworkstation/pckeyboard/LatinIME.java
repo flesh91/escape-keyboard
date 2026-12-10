@@ -2163,7 +2163,11 @@ public class LatinIME extends InputMethodService implements
      * navigation bar is hidden so nothing overlaps the keys.
      */
     private void setupNavBarInsets(View inputView) {
-        if (Build.VERSION.SDK_INT < 35) return;
+        if (Build.VERSION.SDK_INT < 35) {
+            inputView.setPadding(inputView.getPaddingLeft(), inputView.getPaddingTop(),
+                    inputView.getPaddingRight(), bottomLiftPx());
+            return;
+        }
         inputView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
@@ -2198,6 +2202,7 @@ public class LatinIME extends InputMethodService implements
                 }
                 mSideInsetLeft = side.left;
                 mSideInsetRight = side.right;
+                bottom += bottomLiftPx();
                 v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottom);
                 applyKeysSidePadding(v);
                 padMacroRow();
@@ -2205,6 +2210,16 @@ public class LatinIME extends InputMethodService implements
             }
         });
         inputView.requestApplyInsets();
+    }
+
+    /**
+     * "Raise above the bottom edge": empty space (the theme's background) under the keys, so a
+     * case's rim or the system's swipe from the bottom edge does not get in the way.
+     */
+    private int bottomLiftPx() {
+        float mm = sKeyboardSettings.bottomLiftMm;
+        if (mm <= 0) return 0;
+        return Math.round(mm / 25.4f * getResources().getDisplayMetrics().ydpi);
     }
 
     /** The suggestion strip follows the Google themes; other themes keep the original dark strip. */

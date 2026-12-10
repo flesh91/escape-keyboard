@@ -210,6 +210,8 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
 
     // XML attribute
     private float mKeyTextSize;
+    // The text size icons follow: the same for every layout of a mode, whatever its columns
+    private float mIconTextSize;
     private float mLabelScale = 1.0f;
     private int mKeyTextColor;
     private int mKeyHintColor;
@@ -984,6 +986,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         return mShowPreview;
     }
 
+    /**
+     * The view's side padding the popup must stay clear of. The keyboard's width (the popup's
+     * room) is the keys' own: LatinKeyboardView leaves out the empty side of one-handed mode.
+     */
+    protected int sidePaddingBesideKeys() {
+        return getPaddingLeft() + getPaddingRight();
+    }
+
     /** Label colour of this theme (the suggestion strip uses it too). */
     int getKeyTextColor() {
         return mKeyTextColor;
@@ -1541,6 +1551,12 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         mKeyTextSize = Math.min(maxKeyTextSize,
                 Math.min(medianKeyHeight * 6 / 10, medianKeyWidth * 6 / 10));
         mLabelTextSize = mKeyTextSize * 3 / 4;
+        // Icons (Shift, Backspace, Enter, the bottom row) take the key size of a 10-column
+        // grid: an 11- or 12-letter layout (uk, ru) must not shrink the same bottom-row keys
+        // the 10-letter one (en) draws bigger. drawKey() keeps them inside narrow keys.
+        final int gridKeyWidth = (mKeyboard != null ? mKeyboard.getMinWidth() : getWidth()) / 10;
+        mIconTextSize = Math.min(maxKeyTextSize,
+                Math.min(medianKeyHeight * 6 / 10, gridKeyWidth * 6 / 10));
 
         updateScreenCorners();
 
@@ -1700,8 +1716,14 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
                     drawableY = NUMBER_HINT_VERTICAL_ADJUSTMENT_PIXEL;
                 } else {
                     float scale = icon instanceof android.graphics.drawable.VectorDrawable
-                            ? iconScale(mKeyTextSize, mLabelScale, getResources().getDisplayMetrics().density)
+                            ? iconScale(mIconTextSize, mLabelScale, getResources().getDisplayMetrics().density)
                             : 1f;
+                    if (icon instanceof android.graphics.drawable.VectorDrawable) {
+                        // At most what a label would take on this key (1.2x of 60% of it)
+                        final float fit = 0.72f * Math.min(key.width, key.height) * mLabelScale;
+                        final int big = Math.max(icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
+                        if (big > 0 && big * scale > fit) scale = fit / big;
+                    }
                     drawableWidth = Math.round(icon.getIntrinsicWidth() * scale);
                     drawableHeight = Math.round(icon.getIntrinsicHeight() * scale);
                     drawableX = (key.width + padding.left - padding.right - drawableWidth) / 2;
@@ -2068,7 +2090,7 @@ public class LatinKeyboardBaseView extends View implements PointerTracker.UIProx
         }
         Keyboard kbd = cache.get(popupKey);
         if (kbd == null) {
-            kbd = popupKey.getPopupKeyboard(getContext(), getPaddingLeft() + getPaddingRight()
+            kbd = popupKey.getPopupKeyboard(getContext(), sidePaddingBesideKeys()
                     + popupFrameWidth());
             if (kbd != null) cache.put(popupKey, kbd);
         }

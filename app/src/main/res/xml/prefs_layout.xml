@@ -17,6 +17,9 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:hk="http://schemas.android.com/apk/res-auto">
 
+    <org.pocketworkstation.pckeyboard.KeyboardPreviewPreference
+        android:key="keyboard_preview" />
+
     <PreferenceCategory
         android:title="@string/cat_mode">
         <org.pocketworkstation.pckeyboard.AutoSummaryListPreference
@@ -49,6 +52,14 @@
         android:title="@string/title_narrow_rows"
         android:summaryOn="@string/summary_narrow_rows_true"
         android:summaryOff="@string/summary_narrow_rows_false"
+        android:defaultValue="false"
+        android:persistent="true"
+        />
+        <SwitchPreferenceCompat
+        android:key="pref_en_11_columns"
+        android:title="@string/title_en_11_columns"
+        android:summaryOn="@string/summary_en_11_columns_true"
+        android:summaryOff="@string/summary_en_11_columns_false"
         android:defaultValue="false"
         android:persistent="true"
         />
@@ -86,6 +97,16 @@
         android:persistent="true"
         android:title="@string/title_top_row_scale"
         android:summary="@string/summary_top_row_scale" />
+        <org.pocketworkstation.pckeyboard.SeekBarPreferenceString
+        android:defaultValue="0"
+        hk:minValue="0"
+        hk:maxValue="6"
+        hk:step="0.5"
+        hk:displayFormat="@string/format_mm"
+        android:key="pref_bottom_lift"
+        android:persistent="true"
+        android:title="@string/title_bottom_lift"
+        android:summary="@string/summary_bottom_lift" />
     </PreferenceCategory>
 
     <PreferenceCategory

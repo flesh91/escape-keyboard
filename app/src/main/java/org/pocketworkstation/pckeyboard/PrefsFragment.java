@@ -23,9 +23,6 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
@@ -51,12 +48,7 @@ public abstract class PrefsFragment extends PreferenceFragmentCompat
         list.addItemDecoration(new GroupedCardDecoration(requireContext()));
         list.setClipToPadding(false);
         final int extra = (int) (16 * getResources().getDisplayMetrics().density);
-        ViewCompat.setOnApplyWindowInsetsListener(list, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(bars.left, v.getPaddingTop(), bars.right, bars.bottom + extra);
-            return insets;
-        });
+        CenteredInsets.pad(list, extra);
     }
 
     @Override

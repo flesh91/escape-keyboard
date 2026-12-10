@@ -121,7 +121,8 @@ final class KeyboardPreviewPanel extends FrameLayout
             fromSettings(context, settings);
             int mode = settings.keyboardMode;
             int xml = mode == 2 ? R.xml.kbd_full
-                    : mode == 1 ? KeyboardSwitcher.compactLayout(context) : R.xml.kbd_qwerty;
+                    : mode == 1 ? KeyboardSwitcher.compactLayout(context)
+                    : KeyboardSwitcher.qwertyLayout();
             int kbMode = mode == 0 && settings.showSettingsKey
                     ? KeyboardSwitcher.KEYBOARDMODE_NORMAL_WITH_SETTINGS_KEY
                     : KeyboardSwitcher.KEYBOARDMODE_NORMAL;

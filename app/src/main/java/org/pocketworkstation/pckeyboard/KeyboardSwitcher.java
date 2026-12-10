@@ -140,6 +140,21 @@ public class KeyboardSwitcher implements
         return s.narrowRows && portrait && narrowLanguage ? R.xml.kbd_compact_narrow : KBD_COMPACT;
     }
     private static final int KBD_COMPACT_FN = R.xml.kbd_compact_fn;
+    // English layouts of other kinds (Dvorak, Colemak, ...) live under these fake countries
+    private static final java.util.Set<String> EN_VARIANTS = new java.util.HashSet<>(
+            java.util.Arrays.asList("CX", "DV", "RU", "XM", "XN", "XW", "XY", "XZ"));
+
+    /**
+     * The 4-row layout: English on the 11-column grid of the Cyrillic layouts when that is set
+     * ("pref_en_11_columns"), the language's own layout otherwise.
+     */
+    static int qwertyLayout() {
+        GlobalKeyboardSettings s = LatinIME.sKeyboardSettings;
+        java.util.Locale locale = s.inputLocale;
+        boolean english = locale != null && "en".equals(locale.getLanguage())
+                && !EN_VARIANTS.contains(locale.getCountry());
+        return s.en11Columns && english ? R.xml.kbd_qwerty_en11 : KBD_QWERTY;
+    }
 
     private LatinKeyboardView mInputView;
     private static final int[] ALPHABET_MODES = { KEYBOARDMODE_NORMAL,
@@ -431,7 +446,7 @@ public class KeyboardSwitcher implements
             }
         }
         // TODO: generalize for any KeyboardId
-        int keyboardRowsResId = KBD_QWERTY;
+        int keyboardRowsResId = qwertyLayout();
         if (isSymbols) {
             if (mode == MODE_PHONE) {
                 return new KeyboardId(KBD_PHONE_SYMBOLS, 0, false, hasVoice);
